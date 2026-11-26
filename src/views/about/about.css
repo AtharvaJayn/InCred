@@ -1,0 +1,312 @@
+/* ===== About (ab-): the "birth of authority" scene + the founder =====
+   The scene is a painting band, always dark like the site's other photo bands; its light and type use the --gold and --photo-ink tokens (colors.css).
+   The founder sections below use the site's own tokens, so they follow the palette and light/dark theme. */
+
+/* ---------- scene ---------- */
+.view-about > .ab-scene{ margin-top: calc(-1 * var(--nav-h)); }   /* under the transparent nav, like the home hero */
+.ab-scene{ position: relative; background: var(--photo-ink); color: var(--photo-ink); }
+.ab-stage{ position: relative; height: 100svh; min-height: 520px; overflow: hidden; isolation: isolate; }
+/* scrims: keep the clear nav legible at the top, the title legible at the bottom */
+.ab-stage::before, .ab-stage::after{ content: ""; position: absolute; left: 0; right: 0; z-index: 4; pointer-events: none; }
+.ab-stage::before{ top: 0; height: 22%; background: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 40%, transparent), transparent); }
+.ab-stage::after{ bottom: 0; height: 42%; background: linear-gradient(0deg, color-mix(in oklch, var(--photo-ink) 64%, transparent) 0%, color-mix(in oklch, var(--photo-ink) 26%, transparent) 45%, transparent); }
+
+.ab-bg{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: brightness(1.14) saturate(.96); }
+/* The art box keeps the layers' 1672x941 canvas, scaled to cover the stage, so arms and light stay aligned. */
+.ab-art{
+  position: absolute; left: 50%; top: 50%; z-index: 1;
+  width: max(100%, calc(max(100svh, 520px) * 1672 / 941)); aspect-ratio: 1672 / 941;
+  transform: translate(-50%, -50%);
+}
+.ab-arm{ position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+.ab-warm{
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+  background: radial-gradient(ellipse 36% 44% at 50.6% 51.1%, color-mix(in oklch, var(--gold) 85.1%, transparent), color-mix(in oklch, var(--gold) 20%, transparent) 55%, transparent 75%);
+}
+.ab-fx{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; mix-blend-mode: screen; }
+.ab-rays line{ stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; opacity: .5; }
+.ab-ring{ fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: .8; }
+.ab-ring--outer{ stroke-width: .9; opacity: .45; }
+.ab-flash{
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 51%, var(--gold-hi), color-mix(in oklch, var(--gold) 40%, transparent) 40%, transparent 75%);
+}
+.ab-dust{ position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.ab-dust span{ position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--gold-hi); opacity: .35; }
+html.motion .ab-dust span{ animation: ab-drift 9s ease-in-out infinite; }
+@keyframes ab-drift{ 0%, 100%{ transform: translate(0, 0); opacity: .12; } 50%{ transform: translate(14px, -24px); opacity: .6; } }
+
+/* labels: Credibility (left hand), Visibility (right hand). Dark glass plaques with the title's gold, so they read
+   on any part of the fresco. */
+.ab-label{
+  position: absolute; z-index: 5; top: clamp(5.5rem, 15vh, 9rem); text-align: center;
+  padding: 1.05rem 1.7rem 1.1rem; border-radius: 16px;
+  background: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 80%, transparent), color-mix(in oklch, var(--photo-ink) 65.1%, transparent));
+  border: 1px solid color-mix(in oklch, var(--gold) 34.9%, transparent);
+  box-shadow: 0 14px 44px color-mix(in oklch, var(--photo-ink) 45.1%, transparent), inset 0 1px 0 color-mix(in oklch, var(--gold-hi) 14.9%, transparent);
+  -webkit-backdrop-filter: blur(8px) saturate(1.15); backdrop-filter: blur(8px) saturate(1.15);
+}
+.ab-label--l{ left: clamp(1rem, 7vw, 7rem); }
+.ab-label--r{ right: clamp(1rem, 7vw, 7rem); }
+.ab-label__h{
+  margin: 0 -.2em 0 0; font: 600 clamp(1.25rem, 2.3vw, 2rem)/1.05 var(--serif); letter-spacing: .2em; text-transform: uppercase;
+  color: transparent; background: linear-gradient(180deg, var(--gold-hi) 0%, var(--gold) 55%, var(--gold-lo) 100%);
+  -webkit-background-clip: text; background-clip: text;
+}
+.ab-label__sub{
+  margin: .8rem 0 0; padding-top: .75rem; border-top: 1px solid color-mix(in oklch, var(--gold) 27.8%, transparent);
+  font: 600 clamp(.6rem, .82vw, .72rem)/1.4 var(--font); letter-spacing: .22em; text-transform: uppercase;
+  color: var(--gold-hi);
+}
+.ab-label__sub .ab-sep{ margin-inline: .6em; color: var(--gold); opacity: .8; }
+
+/* title */
+.ab-title{ position: absolute; z-index: 5; left: 0; right: 0; bottom: clamp(2.25rem, 8vh, 5.5rem); text-align: center; padding-inline: var(--gutter-l); }
+.ab-title h1{
+  display: grid; justify-items: center; gap: .3rem; margin: 0; font-weight: 400; letter-spacing: 0;
+  filter: drop-shadow(0 2px 18px color-mix(in oklch, var(--photo-ink) 50.2%, transparent));
+}
+.ab-title__pre{
+  display: flex; align-items: center; gap: 1.1em;
+  font: 400 clamp(.85rem, 1.5vw, 1.3rem)/1 var(--serif); letter-spacing: .42em; text-transform: uppercase; color: var(--gold-hi);
+}
+.ab-title__pre::before, .ab-title__pre::after{
+  content: ""; width: clamp(2rem, 9vw, 8rem); height: 1px; background: linear-gradient(90deg, transparent, var(--gold));
+}
+.ab-title__pre::after{ transform: scaleX(-1); }
+.ab-title__main{
+  display: block; font: 400 clamp(3rem, 9.5vw, 8.2rem)/.95 var(--serif); letter-spacing: .06em; margin-right: -.06em;
+  text-transform: uppercase; color: transparent;
+  background: linear-gradient(180deg, var(--gold-hi) 0%, var(--gold) 52%, var(--gold-lo) 100%); -webkit-background-clip: text; background-clip: text;
+}
+.ab-tag{ margin: 1rem 0 0; font: italic 400 clamp(1rem, 1.7vw, 1.45rem)/1.35 var(--serif); color: var(--gold-hi); }
+
+.ab-hint{
+  position: absolute; z-index: 5; left: 50%; bottom: 1.5rem; transform: translateX(-50%); margin: 0;
+  display: grid; justify-items: center; gap: .5rem;
+  font: 500 .66rem/1 var(--font); letter-spacing: .3em; text-transform: uppercase; color: color-mix(in oklch, var(--gold-hi) 80%, transparent);
+}
+.ab-hint::after{ content: ""; width: 1px; height: 28px; background: linear-gradient(color-mix(in oklch, var(--gold-hi) 80%, transparent), transparent); }
+.ab-scene:not(.is-live):not(.is-pending) .ab-hint{ display: none; }   /* static composition: nothing to scroll */
+
+/* Waiting for GSAP: show the empty wall, so the first scrubbed frame does not jump. */
+.ab-scene.is-pending .ab-arm--l{ transform: translateX(-58%); }
+.ab-scene.is-pending .ab-arm--r{ transform: translateX(58%); }
+.ab-scene.is-pending :is(.ab-label, .ab-title__pre, .ab-title__main, .ab-tag, .ab-glow, .ab-spark, .ab-rays, .ab-ring, .ab-warm){ opacity: 0; }
+
+/* After the scrub (and in the static composition, when motion is allowed): the light keeps breathing. */
+html.motion .ab-scene:is(.is-done, :not(.is-live):not(.is-pending)) .ab-breathe{
+  transform-box: fill-box; transform-origin: center; animation: ab-breathe 3.4s ease-in-out infinite;
+}
+@keyframes ab-breathe{ 0%, 100%{ opacity: 1; transform: scale(1); } 50%{ opacity: .8; transform: scale(1.07); } }
+
+@media (max-width: 720px){
+  .ab-art{ width: 235vw; top: 47%; }
+  .ab-label{ top: calc(var(--nav-h) + 1rem); padding: .7rem .85rem .75rem; border-radius: 12px; }
+  .ab-label--l{ left: var(--gutter-l); text-align: left; }
+  .ab-label--r{ right: var(--gutter-r, var(--gutter-l)); text-align: right; }
+  .ab-label__h{ font-size: 1rem; }
+  .ab-label__sub{ display: flex; flex-direction: column; gap: .2rem; margin-top: .55rem; padding-top: .5rem; font-size: .7rem; }
+  .ab-label__sub .ab-sep{ display: none; }
+  .ab-title__main{ font-size: clamp(2.6rem, 13vw, 4rem); }
+  /* .ab-hint{ display: none; }  shown on phones too since 7 Nov 2026: the scene opens on a near-empty glow, so the cue is needed */
+}
+
+/* ---------- founder (site theme) ---------- */
+.ab-intro__grid{ display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+.ab-portrait{ margin: 0; position: relative; }
+.ab-portrait img{ display: block; width: 100%; aspect-ratio: 4 / 4.4; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow); }
+.ab-portrait figcaption{ margin-top: .75rem; }
+.ab-intro__ctas{ display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
+.ab-tagline{ display: inline-block; padding: .35rem .7rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 500 .72rem/1.3 var(--font); letter-spacing: .08em; text-transform: uppercase; }
+@media (max-width: 560px){ .ab-tagline{ font-size: .78rem; } }
+
+.ab-stat{ display: grid; gap: .5rem; align-content: start; }
+.ab-stat__v{ font: 300 clamp(2.4rem, 4.2vw, 3.3rem)/1 var(--serif); letter-spacing: -.03em; color: var(--accent); }
+
+.ab-story__grid{ display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: start; }
+.ab-story__grid .prose p{ font-size: 1.06rem; line-height: 1.65; }
+
+.ab-std{ display: grid; gap: .6rem; align-content: start; }
+.ab-std h3{ font-size: 1.45rem; font-weight: 400; letter-spacing: -.02em; }
+
+.ab-pointer{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; }
+.ab-pointer h2{ font-size: clamp(1.7rem, 3.4vw, 2.5rem); }   /* overridden below (7 Nov 2026) */
+
+.photo.ab-close{
+  background-image: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 45.1%, transparent), color-mix(in oklch, var(--photo-ink) 70.2%, transparent)), url("../../assets/about/bg.webp");
+  background-position: center;
+  padding-block: clamp(5rem, 12vw, 8.5rem);
+}
+.section + .ab-close{ border-top: 0; }
+.ab-close__body{ max-width: 44rem; }
+.ab-close h2{ font-size: clamp(2.4rem, 6vw, 4.4rem); }   /* overridden below (7 Nov 2026) */
+
+@media (max-width: 860px){
+  .ab-intro__grid, .ab-story__grid{ grid-template-columns: minmax(0, 1fr); }
+  .ab-portrait{ max-width: 26rem; }
+}
+
+/* ===== Lighter and a little more colourful (6 Nov 2026) =====
+   Everything below only adds light and colour washes; layout and motion are untouched. Delete this block to undo. */
+
+/* scene: a brighter painting and softer, warmer scrims (the gold title keeps just enough shade to read) */
+/* toned down: a calmer, slightly muted painting, with firmer shade behind the nav, labels and title */
+.ab-bg{ filter: brightness(1.04) saturate(.78) contrast(.96); }
+.ab-arm{ filter: saturate(.82) brightness(.96); }
+.ab-warm{ opacity: .6; }
+.ab-fx{ opacity: .62; }   /* rings, rays and glow (their own opacity is driven by the scroll scene) */
+.ab-stage::before{ height: 20%; background: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 42%, transparent), transparent); }
+.ab-stage::after{
+  height: 46%;
+  background: linear-gradient(0deg, color-mix(in oklch, var(--photo-ink) 74%, transparent) 0%, color-mix(in oklch, var(--photo-ink) 38%, transparent) 50%, transparent);
+}
+.ab-label{
+  background: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 82%, transparent), color-mix(in oklch, var(--accent-deep) 72%, transparent));
+  -webkit-backdrop-filter: blur(12px) saturate(1); backdrop-filter: blur(12px) saturate(1);
+}
+.ab-label__sub{ color: var(--cream); }
+.ab-title h1{ filter: drop-shadow(0 2px 14px color-mix(in oklch, var(--photo-ink) 75%, transparent)); }
+.ab-title__main{ background: linear-gradient(180deg, var(--cream) 0%, var(--gold-hi) 45%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; }
+.ab-tag{ color: var(--cream); text-shadow: 0 1px 10px color-mix(in oklch, var(--photo-ink) 80%, transparent); }
+
+/* founder sections: soft sunrise and lavender washes in turn, instead of plain white */
+#about > .section:not(.ab-scene):not(.ab-close){ position: relative; isolation: isolate; border-top-color: transparent; }
+#about > .ab-intro{
+  background:
+    radial-gradient(60% 70% at 18% 40%, color-mix(in oklch, var(--gold) 30%, transparent), transparent 70%),
+    radial-gradient(50% 60% at 95% 10%, color-mix(in oklch, var(--accent-tint) 32%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--pop-soft), var(--bg));
+}
+.ab-portrait::before{
+  content: ""; position: absolute; inset: -6% -6% -4% -6%; z-index: -1; border-radius: 28px;
+  background: linear-gradient(140deg, color-mix(in oklch, var(--gold) 70%, transparent), color-mix(in oklch, var(--accent-tint) 70%, transparent));
+  filter: blur(26px); opacity: .7;
+}
+/* the glow above reaches 6% past the photo; on phones that pushed the page 2px sideways */
+.ab-intro{ overflow-x: clip; }
+.ab-portrait img{ box-shadow: 0 24px 50px -24px color-mix(in oklch, var(--accent-deep) 45%, transparent); }
+.ab-tagline{ background: linear-gradient(90deg, var(--pop-soft), var(--accent-soft)); color: var(--accent-deep); border: 1px solid color-mix(in oklch, var(--gold) 45%, transparent); }
+
+/* numbers: each card its own tint, with a sunrise number */
+#about > .ab-proof{ background: linear-gradient(180deg, var(--bg), color-mix(in oklch, var(--accent-soft) 70%, var(--bg))); }
+.ab-proof .ab-stat{ border-color: transparent; position: relative; overflow: hidden; }
+.ab-proof .ab-stat:nth-child(odd){ background: linear-gradient(160deg, var(--pop-soft), var(--bg-elevated) 75%); }
+.ab-proof .ab-stat:nth-child(even){ background: linear-gradient(160deg, var(--accent-soft), var(--bg-elevated) 75%); }
+.ab-proof .ab-stat::before{ content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--gold), var(--accent-tint)); }
+.ab-stat__v{
+  color: transparent; background: linear-gradient(120deg, var(--accent) 20%, var(--pop-ink) 95%);
+  -webkit-background-clip: text; background-clip: text; padding-bottom: .08em;
+}
+
+/* her story: a pale lavender wash, warm cards */
+#about > .section:has(.chapter){
+  background:
+    radial-gradient(45% 40% at 0% 20%, color-mix(in oklch, var(--accent-tint) 30%, transparent), transparent 70%),
+    radial-gradient(40% 35% at 100% 80%, color-mix(in oklch, var(--gold) 22%, transparent), transparent 70%),
+    color-mix(in oklch, var(--accent-soft) 55%, var(--bg));
+}
+#about .hb-card{ background: linear-gradient(170deg, var(--bg-elevated) 60%, var(--pop-soft)); border-color: color-mix(in oklch, var(--gold) 30%, var(--line)); }
+#about .hb-card__n{ color: var(--pop-ink); opacity: 1; }
+#about .chapter__step.is-active .chapter__step-n{ color: var(--pop-ink); }
+
+/* philosophy: a warm wash, each standard with its own coloured edge */
+#about > .section:has(.ab-std){ background: linear-gradient(180deg, var(--pop-soft), var(--bg) 85%); }
+.ab-std{ border-color: transparent; border-top: 3px solid var(--c, var(--gold)); }
+.ab-std:nth-child(1){ --c: var(--gold); }
+.ab-std:nth-child(2){ --c: var(--accent-tint); }
+.ab-std:nth-child(3){ --c: var(--accent); }
+.ab-std:nth-child(4){ --c: var(--pop-ink); }
+.ab-std .sub-marker{ color: var(--c); }
+.ab-std:nth-child(2) .sub-marker{ color: var(--accent); }
+
+/* pointer: a light sunrise band */
+#about > .section:has(.ab-pointer){
+  background: linear-gradient(100deg, color-mix(in oklch, var(--gold) 26%, var(--bg)), var(--pop-soft) 45%, color-mix(in oklch, var(--accent-tint) 30%, var(--bg)));
+}
+
+/* close: lighter shade over the photo, warmed with gold and navy */
+.photo.ab-close{
+  background-image:
+    linear-gradient(110deg, color-mix(in oklch, var(--accent-deep) 55%, transparent), color-mix(in oklch, var(--photo-ink) 28%, transparent) 55%, color-mix(in oklch, var(--gold-lo) 30%, transparent)),
+    url("../../assets/about/bg.webp");
+  background-size: cover;
+}
+.ab-pointer .btn--secondary{ background: var(--bg-elevated); border: 1px solid color-mix(in oklch, var(--accent) 40%, var(--line)); box-shadow: 0 8px 20px -12px color-mix(in oklch, var(--accent-deep) 45%, transparent); }
+
+/* ===== Light hero (7 Nov 2026): the painted wall image is switched off for now (see AuthorityScene.jsx).
+   A soft white-and-sunrise background instead, with navy type so it reads. Delete this block and restore the
+   <img> to bring the dark painted version back. ===== */
+.ab-scene{ background: var(--bg); color: var(--ink); }
+.ab-stage{
+  background:
+    radial-gradient(40% 46% at 50.6% 51%, color-mix(in oklch, var(--gold) 40%, transparent), transparent 72%),
+    radial-gradient(55% 50% at 0% 0%, color-mix(in oklch, var(--accent-tint) 34%, transparent), transparent 70%),
+    radial-gradient(55% 55% at 100% 100%, color-mix(in oklch, var(--gold-hi) 80%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg) 55%, var(--pop-soft) 100%);
+}
+.ab-stage::before, .ab-stage::after{ display: none; }
+.ab-arm{ filter: saturate(.9); }
+.ab-warm{ opacity: .45; }
+.ab-fx{ mix-blend-mode: normal; opacity: .75; }
+.ab-rays line{ stroke: var(--gold); }
+.ab-ring{ stroke: color-mix(in oklch, var(--gold) 70%, var(--gold-lo)); }
+.ab-dust span{ background: var(--gold-lo); }
+
+/* labels: light glass, navy type */
+.ab-label{
+  background: color-mix(in oklch, var(--bg-elevated) 72%, transparent);
+  border: 1px solid color-mix(in oklch, var(--gold) 55%, transparent);
+  box-shadow: 0 16px 40px -18px color-mix(in oklch, var(--accent-deep) 35%, transparent), inset 0 1px 0 #fff;
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+}
+.ab-label__h{ background: linear-gradient(180deg, var(--accent) 0%, var(--accent-deep) 100%); -webkit-background-clip: text; background-clip: text; }
+.ab-label__sub{ color: var(--muted); border-top-color: color-mix(in oklch, var(--gold) 50%, transparent); }
+.ab-label__sub .ab-sep{ color: var(--pop-ink); }
+
+/* title: navy with a sunrise foot */
+.ab-title h1{ filter: none; }
+.ab-title__pre{ color: var(--pop-ink); }
+.ab-title__pre::before, .ab-title__pre::after{ background: linear-gradient(90deg, transparent, var(--pop-ink)); }
+.ab-title__main{ background: linear-gradient(180deg, var(--accent-deep) 0%, var(--accent) 58%, var(--pop-ink) 100%); -webkit-background-clip: text; background-clip: text; }
+.ab-tag{ color: var(--accent-deep); text-shadow: none; }
+.ab-hint{ color: var(--muted); }
+.ab-hint::after{ background: linear-gradient(var(--muted), transparent); }
+
+/* Scroll cue, more noticeable (8 Nov 2026): a gold-edged pill that bobs gently with a soft pulsing ring,
+   and a line below it with a light running down. Was: plain .66rem muted text and a static 28px line. */
+.ab-hint{ bottom: 1.75rem; gap: .6rem; color: var(--accent-deep); }
+.ab-hint__pill{
+  display: inline-flex; align-items: center; padding: .6em 1.15em .6em 1.45em;
+  font: 600 .74rem/1 var(--font); letter-spacing: .3em;
+  border: 1px solid color-mix(in oklch, var(--brand-2) 70%, transparent); border-radius: 999px;
+  background: color-mix(in oklch, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: 0 6px 18px color-mix(in oklch, var(--accent-deep) 12%, transparent);
+  animation: ab-hint-bob 2.2s ease-in-out infinite, ab-hint-ring 2.2s ease-out infinite;
+}
+.ab-hint::after{
+  width: 2px; height: 36px; border-radius: 2px;
+  background: linear-gradient(transparent 0 35%, var(--brand-2) 50%, transparent 65%) 0 0 / 100% 300% no-repeat,
+              color-mix(in oklch, var(--muted) 30%, transparent);
+  animation: ab-hint-run 1.6s ease-in infinite;
+}
+@keyframes ab-hint-bob{ 0%, 100%{ transform: translateY(0); } 50%{ transform: translateY(5px); } }
+@keyframes ab-hint-ring{
+  0%{ box-shadow: 0 6px 18px color-mix(in oklch, var(--accent-deep) 12%, transparent), 0 0 0 0 color-mix(in oklch, var(--brand-2) 45%, transparent); }
+  70%, 100%{ box-shadow: 0 6px 18px color-mix(in oklch, var(--accent-deep) 12%, transparent), 0 0 0 12px color-mix(in oklch, var(--brand-2) 0%, transparent); }
+}
+@keyframes ab-hint-run{ from{ background-position: 0 100%, 0 0; } to{ background-position: 0 0, 0 0; } }
+@media (prefers-reduced-motion: reduce){ .ab-hint__pill, .ab-hint::after{ animation: none; } }
+
+/* the nav sits over a light hero here, so it uses dark text */
+body:has(.ab-scene)[data-nav="clear"] .nav:not(.is-open){ color: var(--ink); background: transparent; }
+body:has(.ab-scene)[data-nav="clear"] .nav:not(.is-open) :focus-visible{ outline-color: var(--accent); }
+
+/* ===== 7 Nov 2026: the About page set like the home page's numbered sections =====
+   Every section heading (not the opening "The birth of Authority" scene): the same serif, size, line height and
+   spacing as the home sections, upright (the second lines were italic). Labels are the home's small gold capitals;
+   section numbers use the site's .marker. */
+#about .section h2{ font-size: clamp(2rem, 3.4vw, 2.75rem); line-height: 1.12; letter-spacing: -.035em; }
+#about .section h2 em{ font-style: normal; }
+#about .section .eyebrow{ font-size: .74rem; letter-spacing: .16em; color: var(--pop-ink); }
+#about .ab-close__marker{ color: var(--pop); }   /* gold on the photo */

@@ -1,0 +1,146 @@
+/* Tailwind for the case-studies pages only.
+   - No global preflight: the rest of the site keeps its own CSS untouched.
+   - Utilities are generated only from files in this folder (source(none) + @source "./").
+   - The site CSS lives in the lower `site` layer (see styles/index.css), so these utilities win inside .csx. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./";
+
+/* Scoped preflight: applied only inside the case-studies view. */
+@layer base {
+  .csx {
+    font-family: Manrope, sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    color: var(--ink);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 650px 480px at 8% 12%, color-mix(in oklch, var(--accent-tint) 24%, transparent), transparent 72%),
+      radial-gradient(ellipse 750px 550px at 92% 28%, color-mix(in oklch, var(--accent-tint) 22%, transparent), transparent 70%),
+      radial-gradient(ellipse 650px 500px at 18% 58%, color-mix(in oklch, var(--accent-soft) 75%, transparent), transparent 72%),
+      radial-gradient(ellipse 800px 550px at 88% 82%, color-mix(in oklch, var(--accent-tint) 20%, transparent), transparent 72%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+  }
+  .csx *, .csx ::before, .csx ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  .csx h1, .csx h2, .csx h3, .csx h4, .csx p, .csx span, .csx a, .csx th, .csx td, .csx button {
+    font: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    color: inherit;
+    text-transform: inherit;
+    max-width: none;
+  }
+  .csx a { text-decoration: inherit; }
+  .csx a:hover { color: inherit; }
+  .csx button { background-color: transparent; border-radius: 0; cursor: pointer; }
+  .csx table { border-collapse: collapse; text-indent: 0; border-color: inherit; }
+  .csx th { font-weight: bold; }
+  .csx svg { display: block; vertical-align: middle; }
+  .csx ::selection { background: var(--accent-tint); color: var(--accent-deep); }
+  .csx :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+}
+
+@layer components {
+  .csx .font-display { font-family: "Cabinet Grotesk", Manrope, sans-serif; }
+}
+
+/* "#5" above the eyebrow when the index is shown on the home page */
+.csx .csx-marker { display: block; margin: 0 0 .75rem .5rem; font: 400 2rem/1 var(--serif); color: var(--pop-ink); letter-spacing: -.02em; }
+
+/* Swipeable card row scrollbar hide */
+@layer components {
+  .csx .csx-swipe { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .csx .csx-swipe::-webkit-scrollbar { display: none; }
+}
+
+/* Home #5 post strip marquee */
+@layer components {
+  @keyframes csx-marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+  .csx .csx-marquee { animation: csx-marquee 120s linear infinite; will-change: transform; }
+  .csx .csx-marquee:active { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .csx .csx-marquee { animation: none; }
+    .csx .csx-marquee { width: auto; overflow-x: auto; scrollbar-width: none; }
+  }
+}
+
+/* LinkedIn Premium Gold & subtle dark-gold gradient theme for BOTH CaseIndex and CaseDetail pages */
+.csx.csx-premium-gold,
+.csx .csx-premium-gold {
+  --bg: #fdfbf6;
+  --bg-elevated: #ffffff;
+  --ink: #241908;
+  --muted: #6c5735;
+  --line: #eadcc0;
+  --accent: #b88420;
+  --accent-dark: #6e4a0a;
+  --accent-deep: #382405;
+  --accent-tint: #f3d285;
+  --accent-soft: #f6eedb;
+  --pop: #b88420;
+  --pop-soft: #f6eedb;
+  --pop-ink: #8a5e0d;
+  color: var(--ink);
+  background-color: var(--bg);
+}
+
+/* Match the global Footer to the golden theme ONLY while on Case Studies / Case Detail views */
+/* Match the global Header (#site-nav) and Footer (.footer) to the golden theme
+   ONLY while on Case Studies (#case-study) and specific Case Detail (#case-study/<slug>) views */
+body[data-view="case-study"] #site-nav,
+
+
+/* Header bar (desktop + mobile) */
+body[data-view="case-study"] #site-nav,
+body[data-view="case-study"] #site-nav.is-scrolled {
+  background-color: color-mix(in oklch, #fdfbf6 92%, transparent);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+
+body[data-view="case-study"] #site-nav .nav__brand,
+body[data-view="case-study"] #site-nav .nav__links a {
+  color: var(--ink);
+}
+
+body[data-view="case-study"] #site-nav .nav__links a:hover,
+body[data-view="case-study"] #site-nav .nav__links a[href="#case-study"] {
+  color: var(--accent);
+}
+
+/* Mobile hamburger bars and dropdown drawer */
+body[data-view="case-study"] #site-nav .nav__bar {
+  background-color: var(--accent-deep);
+}
+
+body[data-view="case-study"] #site-nav.is-open .nav__menu {
+  background-color: #fdfbf6;
+  border-top: 1px solid var(--line);
+}
+
+/* "Book a call" button in the header */
+body[data-view="case-study"] #site-nav .nav__cta {
+  background: linear-gradient(135deg, #382405 0%, #6e4a0a 100%);
+  color: #fdfbf6;
+  border-color: color-mix(in oklch, #b88420 45%, transparent);
+}
+
+body[data-view="case-study"] #site-nav .nav__cta:hover {
+  background: linear-gradient(135deg, #6e4a0a 0%, #b88420 100%);
+  color: #ffffff;
+}
+

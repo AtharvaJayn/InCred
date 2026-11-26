@@ -1,0 +1,17 @@
+/* The site's own CSS sits in the `site` layer, below Tailwind's layers.
+   Tailwind only generates classes used by the case-studies pages (src/views/cases), so nothing else changes. */
+@layer site, theme, base, components, utilities;
+@import "./site.css" layer(site);
+@import "./results-band.css" layer(site);
+@import "./we-dont.css" layer(site);
+@import "./we-work-with.css" layer(site);
+@import "./visibility.css" layer(site);
+@import "./six-months.css" layer(site);
+@import "./living-profile.css" layer(site);
+@import "./audit-steps.css" layer(site);
+@import "./call-button.css" layer(site);
+@import "./profile-media.css" layer(site);
+@import "../sections/home/orbit180/orbit-180.css" layer(site);   /* ORBIT · 180 (all its files live in sections/home/orbit180/) */
+@import "../sections/proofwall/proofwall.css" layer(site);   /* Proof Wall (all its files live in sections/proofwall/, images in public/proof/) */
+@import "./palettes.css" layer(site);
+@import "./colors.css" layer(site);

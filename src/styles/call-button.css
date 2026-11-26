@@ -1,0 +1,92 @@
+/* ===== Call buttons (components/CallButton.jsx, plus the case-studies CTA via .callbtn-fx). Prefix callbtn-. =====
+   One look for every "book a call": a pill, small tracked capitals, an up-right arrow. Navy on light surfaces,
+   pale on dark ones (--light). Every few seconds a light sweep crosses it and a soft gold ring breathes out,
+   so it keeps catching the eye; on hover it lifts, glows gold and the arrow steps up and out.
+   The repeating motion only runs under html.motion (reduced motion off). */
+.btn.callbtn{
+  --cb-bg: var(--accent-deep, var(--brand)); --cb-fg: var(--cream); --cb-hover: oklch(from var(--brand) .42 calc(c * 1.5) h);
+  position: relative; isolation: isolate; overflow: hidden;
+  gap: .75rem; padding: 1rem 1.5rem; border: 1px solid color-mix(in oklch, var(--gold) 30%, transparent); border-radius: 999px;
+  background: var(--cb-bg); color: var(--cb-fg);
+  font: 800 .6875rem/1 var(--font); letter-spacing: .14em; text-transform: uppercase;
+  box-shadow: 0 10px 24px -12px color-mix(in oklch, var(--brand) 70%, transparent);
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease), background-color .3s, color .3s, border-color .3s;
+}
+.btn.callbtn--light{
+  --cb-bg: var(--bg); --cb-fg: var(--accent-deep, var(--brand)); --cb-hover: #fff;
+  border-color: transparent;
+  box-shadow: 0 12px 26px -12px rgb(0 0 0 / .45);
+}
+.callbtn__t{ position: relative; z-index: 1; }
+.callbtn__arrow{ position: relative; z-index: 1; flex: none; transition: transform .35s var(--ease); }
+
+/* the light sweep (::before) and the gold ring (::after) */
+.callbtn::before, .callbtn-fx::before{
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, color-mix(in oklch, var(--gold-hi, var(--gold)) 55%, transparent) 48%, rgb(255 255 255 / .55) 52%, transparent 70%);
+  transform: translateX(-120%);
+}
+.callbtn-fx{ position: relative; isolation: isolate; overflow: hidden; }
+.callbtn-fx > *{ position: relative; z-index: 1; }
+
+@keyframes callbtn-sweep{ 0%{ transform: translateX(-120%); } 22%, 100%{ transform: translateX(120%); } }
+@keyframes callbtn-ring{
+  0%, 55%{ box-shadow: 0 0 0 0 color-mix(in oklch, var(--gold) 55%, transparent), 0 10px 24px -12px color-mix(in oklch, var(--brand) 70%, transparent); }
+  80%{ box-shadow: 0 0 0 10px color-mix(in oklch, var(--gold) 0%, transparent), 0 10px 24px -12px color-mix(in oklch, var(--brand) 70%, transparent); }
+  100%{ box-shadow: 0 0 0 0 transparent, 0 10px 24px -12px color-mix(in oklch, var(--brand) 70%, transparent); }
+}
+html.motion .callbtn::before, html.motion .callbtn-fx::before{ animation: callbtn-sweep 4.5s var(--ease) 1.2s infinite; }
+html.motion .btn.callbtn, html.motion .callbtn-fx{ animation: callbtn-ring 4.5s ease-out 1.2s infinite; }
+
+/* hover / focus: lift, gold glow, quick sweep, arrow out */
+.btn.callbtn:hover, .btn.callbtn:focus-visible{
+  background: var(--cb-hover); border-color: var(--gold);
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--gold) 28%, transparent), 0 18px 34px -14px color-mix(in oklch, var(--gold-lo, var(--gold)) 80%, transparent);
+  animation: none;   /* the ring would otherwise hold its own shadow over the hover glow */
+}
+.btn.callbtn:hover::before, .callbtn-fx:hover::before{ animation: callbtn-sweep .9s var(--ease) 1; }
+.btn.callbtn:hover .callbtn__arrow, .btn.callbtn:focus-visible .callbtn__arrow{ transform: translate(3px, -3px) rotate(8deg); }
+.btn.callbtn:active{ transform: translateY(-1px) scale(.98); }
+
+/* the wide one at the end of "the first 180 days": full width of the two tables above it, a little larger */
+.btn.callbtn.lp-callwide{ width: 100%; padding-block: 1.25rem; font-size: .8125rem; justify-content: center; }
+
+/* under #6 "Four steps": centred below the chapter */
+.hb-steps__cta{ display: flex; justify-content: center; margin-top: clamp(2.5rem, 6vw, 4rem); }
+
+/* 7 Nov 2026: the gold call button (class callbtn--gold: under "Four steps" and in the closing audit panel). A polished-metal gradient that slowly flows, a breathing warm glow,
+   the usual white sweep and two twinkling glints; on hover it flows faster and blazes. Navy text for contrast. */
+.btn.callbtn.callbtn--gold{
+  --gold-grad: linear-gradient(110deg, var(--gold-lo) 0%, var(--gold) 18%, var(--gold-hi) 36%, var(--gold-glint) 48%, var(--gold-hi) 58%, var(--gold) 78%, var(--gold-lo) 100%);
+  --gold-depth: inset 0 1px 0 rgb(255 255 255 / .6), inset 0 -3px 8px color-mix(in oklch, var(--gold-lo) 55%, transparent);
+  padding: 1.15rem 2rem; font-size: .75rem;
+  background: var(--gold-grad); background-size: 260% 100%; background-position: 0% 50%;
+  color: oklch(from var(--brand) .24 c h);
+  border: 1px solid color-mix(in oklch, var(--gold-hi) 70%, #fff);
+  text-shadow: 0 1px 0 rgb(255 255 255 / .4);
+  box-shadow: var(--gold-depth), 0 0 0 0 transparent, 0 16px 32px -12px color-mix(in oklch, var(--gold-lo) 85%, transparent);
+}
+/* two glints that twinkle near the ends */
+.btn.callbtn.callbtn--gold::after{
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(circle at 14% 30%, #fff 0, rgb(255 255 255 / .9) 1.2px, transparent 4px),
+    radial-gradient(circle at 86% 70%, #fff 0, rgb(255 255 255 / .9) 1.2px, transparent 4px);
+}
+@keyframes callbtn-gold-flow{ from{ background-position: 0% 50%; } to{ background-position: 100% 50%; } }
+@keyframes callbtn-gold-glow{
+  0%, 100%{ box-shadow: var(--gold-depth), 0 0 0 0 color-mix(in oklch, var(--gold) 0%, transparent), 0 16px 32px -12px color-mix(in oklch, var(--gold-lo) 85%, transparent); }
+  50%{ box-shadow: var(--gold-depth), 0 0 26px 4px color-mix(in oklch, var(--gold) 55%, transparent), 0 16px 32px -12px color-mix(in oklch, var(--gold-lo) 85%, transparent); }
+}
+@keyframes callbtn-twinkle{ 0%, 70%, 100%{ opacity: 0; } 78%{ opacity: 1; } 88%{ opacity: .2; } }
+html.motion .btn.callbtn.callbtn--gold{ animation: callbtn-gold-flow 5s ease-in-out infinite alternate, callbtn-gold-glow 3.2s ease-in-out infinite; }
+html.motion .btn.callbtn.callbtn--gold::before{ animation: callbtn-sweep 3.6s var(--ease) .8s infinite; }
+html.motion .btn.callbtn.callbtn--gold::after{ animation: callbtn-twinkle 3.6s ease-in-out .8s infinite; }
+.btn.callbtn.callbtn--gold:hover, .btn.callbtn.callbtn--gold:focus-visible{
+  background: var(--gold-grad); background-size: 260% 100%;
+  color: oklch(from var(--brand) .2 c h); border-color: var(--gold-glint);
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: var(--gold-depth), 0 0 0 4px color-mix(in oklch, var(--gold) 35%, transparent), 0 0 38px 8px color-mix(in oklch, var(--gold) 60%, transparent), 0 20px 36px -14px color-mix(in oklch, var(--gold-lo) 90%, transparent);
+}
+html.motion .btn.callbtn.callbtn--gold:hover, html.motion .btn.callbtn.callbtn--gold:focus-visible{ animation: callbtn-gold-flow 1.4s ease-in-out infinite alternate; }

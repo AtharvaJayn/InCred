@@ -1,0 +1,74 @@
+/* ===== #5 Visibility, keeping credibility (Visibility.jsx). Prefix vz-. =====
+   A compact, light, centred bridge into the case studies. --v (0 → 1) is scroll progress on the section;
+   each letter of VISIBILITY takes its own slice of it (--t), staggered by its index (--i) out of --n letters.
+   "keeping credibility" is deliberately still: it is the one line that does not move. */
+.vz{
+  --v: 1;
+  border-top: 1px solid var(--line);
+  padding-block: clamp(4.5rem, 10vw, 7.5rem);
+  text-align: center;
+  overflow: hidden;
+}
+.vz-inner{ display: grid; justify-items: center; gap: clamp(1.1rem, 2.4vw, 1.6rem); }
+
+.vz-h{ margin: 0; display: grid; justify-items: center; gap: .35em; }
+
+/* line 1: VISIBILITY, with its reach drawn behind it */
+.vz-up{
+  position: relative; isolation: isolate; display: inline-grid; place-items: center;
+  font: 800 clamp(2.9rem, 9.5vw, 7.6rem)/.9 "Cabinet Grotesk", var(--font);
+}
+.vz-up > *{ grid-area: 1 / 1; }
+.vz-word{ display: inline-flex; letter-spacing: calc(-.02em + .07em * var(--v)); }
+
+/* glow: a soft gold light behind the word that widens and brightens as --v rises */
+.vz-glow{
+  z-index: -2; width: 130%; height: 260%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--pop) 34%, transparent), color-mix(in oklch, var(--pop) 10%, transparent) 55%, transparent);
+  transform: scale(calc(.25 + .75 * var(--v)));
+  opacity: var(--v);
+}
+/* rings: signal waves leaving the word, like reach spreading outwards. They only run with motion on;
+   their strength follows --v, so they appear as the word does. */
+.vz-ring{
+  z-index: -1; width: 100%; height: 150%; border-radius: 50%; pointer-events: none;
+  border: 1.5px solid color-mix(in oklch, var(--pop) 70%, transparent);
+  opacity: 0;
+}
+html.motion .vz-ring{ animation: vz-ring 4.2s cubic-bezier(.2,.6,.3,1) infinite; }
+html.motion .vz-ring:nth-of-type(3){ animation-delay: 1.4s; }
+html.motion .vz-ring:nth-of-type(4){ animation-delay: 2.8s; }
+@keyframes vz-ring{
+  0%{ transform: scale(.55); opacity: 0; }
+  15%{ opacity: calc(.8 * var(--v)); }
+  100%{ transform: scale(1.9); opacity: 0; }
+}
+.vz-l{
+  --t: clamp(0, calc((var(--v) * (var(--n) + 3) - var(--i)) / 3), 1);
+  display: inline-block;
+  color: color-mix(in oklch, var(--accent) calc(100% * var(--t)), var(--line));
+  transform: translateY(calc((1 - var(--t)) * .32em)) scaleY(calc(.7 + .3 * var(--t)));
+  transform-origin: 50% 100%;
+  filter: blur(calc((1 - var(--t)) * 6px));
+  opacity: calc(.2 + .8 * var(--t));
+}
+
+/* line 2: still, solid, underlined in gold */
+.vz-keep{ font: 400 italic clamp(1.7rem, 4.4vw, 3.4rem)/1.1 var(--serif); letter-spacing: -.03em; color: var(--ink); }
+.vz-cred{
+  background: linear-gradient(var(--pop), var(--pop)) no-repeat 0 92% / 100% .07em;
+  padding-bottom: .04em;
+}
+
+.vz-q{ margin: clamp(.6rem, 2vw, 1.2rem) 0 0; max-width: 40ch; text-wrap: balance; font: 400 clamp(1.1rem, 1.7vw, 1.35rem)/1.45 var(--serif); color: var(--muted); }
+.vz-btn{ padding: .95rem 1.9rem; font-size: 1.05rem; }
+
+@media (max-width: 560px){ .vz-btn{ width: 100%; } }
+
+/* the question reads like the other sections' sub-question (#3 "How has it helped them?"): serif italic */
+.vz-q{
+  font-style: italic; font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.2; letter-spacing: -.015em;
+  max-width: 24ch; color: var(--ink); margin-top: clamp(1.5rem, 3.5vw, 2.5rem);
+}
+/* a short gold rule above it, so it reads as the heading that leads into the case studies below */
+.vz-q::before{ content: ""; display: block; width: 3rem; height: 2px; margin: 0 auto clamp(1rem, 2vw, 1.4rem); background: var(--pop); }

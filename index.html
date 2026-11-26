@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-palette="brand" data-pv-fixed>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <!-- REPLACED (8 Nov 2026): title and link-preview text. Was:
+    <title>LinkedIn for CA Partners</title>
+    <meta name="description" content="LinkedIn content for partners at finance and advisory firms, written by a chartered accountant. Published pricing, free profile audit.">
+    <meta property="og:title" content="LinkedIn for CA Partners">
+    <meta property="og:description" content="LinkedIn content for partners at finance and advisory firms, written by a chartered accountant."> -->
+    <title>LinkedIn content management for Finance, Tech and Compliance</title>
+    <meta name="description" content="Researched, Relevant &amp; Reliable Content">
+    <meta name="theme-color" content="#1e2f5c">
+    <link rel="canonical" href="https://www.incred.co/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ICC">
+    <meta property="og:url" content="https://www.incred.co/">
+    <meta property="og:title" content="LinkedIn content management for Finance, Tech and Compliance">
+    <meta property="og:description" content="Researched, Relevant &amp; Reliable Content">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="LinkedIn content management for Finance, Tech and Compliance">
+    <meta name="twitter:description" content="Researched, Relevant &amp; Reliable Content">
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=DM+Sans:wght@400;500&display=swap">
+    <!-- Case-studies pages (src/views/cases): Manrope + Cabinet Grotesk, as in the case-studies zip -->
+    <!-- 11 Nov 2026: these two font sheets no longer hold up the first paint. They load in the background
+         (media="print" switches to "all" once loaded); the case-studies sections that use them sit below the first screen.
+         Was two plain blocking <link rel="stylesheet"> tags with the same addresses. -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,600,700,800&display=swap" media="print" onload="this.media='all'">
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+      <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@400,500,600,700,800&display=swap">
+    </noscript>
+    <script>
+    /* Runs before first paint. .js = scripts run; .motion = scripts run AND motion is allowed.
+       Every reveal and scroll scene is scoped under html.motion, so under prefers-reduced-motion
+       the page renders static and fully visible. */
+    (function(d){ var r = false; try { r = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e) {}
+      d.className += ' js' + (r ? '' : ' motion'); })(document.documentElement);
+    /* Palette + theme before first paint (no flash). src/theme.jsx keeps them in sync afterwards. */
+    (function(root){
+      function load(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
+      var q = new URLSearchParams(location.search);
+      root.setAttribute('data-palette', q.get('palette') || (root.hasAttribute('data-pv-fixed') ? root.getAttribute('data-palette') : load('pv-palette')) || root.getAttribute('data-palette'));
+      root.setAttribute('data-theme', 'light'); /* the site is always light */
+    })(document.documentElement);
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

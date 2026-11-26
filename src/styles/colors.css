@@ -1,0 +1,150 @@
+/* =====================================================================================================
+   COLOURS — the whole site's colour system, in one place.
+
+   Change the two seed colours below and every page follows: home, case studies, audit, About (light and
+   dark). Everything else in this file is computed from them with CSS relative colours, so tints, inks,
+   lines, overlays and the dark theme all stay in the same family. Don't hard-code colours anywhere else;
+   use the tokens (var(--accent), var(--ink), ...).
+
+   TO RECOLOUR THE WHOLE SITE, do one of these (nothing else needs to change):
+     a) change the two seeds just below, or
+     b) pick a ready-made palette by name in index.html: <html data-palette="oxford"> (names listed under the seeds).
+   To try one without changing anything, open the site with ?palette=oxford (or burgundy, harbour, graphite ...).
+   The photographs and paintings are images, so they keep their own colours.
+   ===================================================================================================== */
+:root{
+  --brand: #1e2f5c;     /* main colour: deep navy. Buttons, links, emphasis, case-study blues */
+  --brand-2: #e3a535;   /* highlight colour: sunrise gold. markers, dots, meters, the warm light on the About page */
+}
+
+/* Preset seeds for the preview switcher (?palette=coral etc.). The default (data-palette="brand") uses the
+   seeds above. A preset only swaps the two seeds; the derivations below do the rest. */
+:root[data-palette="green"]{  --brand: #0f5c4a; --brand-2: #c98a3f; }
+:root[data-palette="coral"]{  --brand: #b83c24; --brand-2: #2fb38a; }
+:root[data-palette="berry"]{  --brand: #b0245e; --brand-2: #ffb020; }
+:root[data-palette="cobalt"]{ --brand: #2450d8; --brand-2: #ff8a3d; }
+:root[data-palette="lagoon"]{ --brand: #0a716c; --brand-2: #ff5d8f; }
+/* 7 Nov 2026: palettes chosen for a CA / finance brand (calm, trustworthy main colour + one warm metal highlight) */
+:root[data-palette="oxford"]{   --brand: #14453d; --brand-2: #c9a227; }   /* Oxford green & brass */
+:root[data-palette="burgundy"]{ --brand: #5b1a2e; --brand-2: #d8b26e; }   /* Burgundy & champagne */
+:root[data-palette="harbour"]{  --brand: #1f4e5f; --brand-2: #d07a3e; }   /* Harbour teal & copper */
+:root[data-palette="graphite"]{ --brand: #2b2f36; --brand-2: #e0a526; }   /* Graphite & saffron */
+
+/* ---------- derived: light (also forced inside the case-studies pages, which are always light) ---------- */
+:root, .csx{
+  /* surfaces + text: near-neutral, tinted with the brand hue so everything sits in one family */
+  --bg: oklch(from var(--brand) .985 .005 h);
+  --bg-elevated: #ffffff;
+  --ink: oklch(from var(--brand) .21 .035 h);
+  --muted: oklch(from var(--brand) .47 .035 h);
+  --line: oklch(from var(--brand) .925 .016 h);
+
+  /* main colour scale */
+  --accent: oklch(from var(--brand) min(l, .52) c h);           /* dark enough for text on white */
+  --accent-dark: oklch(from var(--brand) calc(min(l, .52) - .1) c h);
+  --accent-deep: oklch(from var(--brand) .3 calc(c * .6) h);    /* navy-like: case-study headings, deep panels */
+  --accent-tint: oklch(from var(--brand) .8 calc(c * .5) h);    /* lavender-like: bars, glows, light accents */
+  --accent-soft: oklch(from var(--brand) .95 calc(c * .17) h);  /* washes, chips, selection */
+  --on-accent: #ffffff;
+
+  /* highlight colour scale */
+  --pop: var(--brand-2);
+  --pop-soft: oklch(from var(--brand-2) .95 calc(c * .22) h);
+  --pop-ink: oklch(from var(--brand-2) .56 c h);                /* highlight dark enough for large text */
+  --peach: oklch(from var(--brand-2) .95 calc(c * .32) calc(h - 22));   /* warm peach wash: the results band (8 Nov 2026) */
+  --marker-opacity: 1;
+
+  /* gradient cards: always the light-mode main colour, turning slightly in hue */
+  --grad-from: oklch(from var(--brand) min(l, .52) c h);
+  --grad-to: oklch(from var(--brand) calc(min(l, .52) - .02) c calc(h - 35));
+  --on-grad: #ffffff;
+  --band-bg: var(--pop-soft);
+  --wordmark: color-mix(in oklch, var(--pop) 24%, var(--bg));
+
+  /* on photographs / paintings */
+  --photo-ink: oklch(from var(--brand) .19 .035 h);             /* the dark used for overlays and scrims */
+  --cream: oklch(from var(--brand) .985 .008 h);                /* text and buttons on photographs */
+  --gold-hi: oklch(from var(--brand-2) .93 calc(c * .3) h);     /* warm light (About scene, glows) */
+  --gold: oklch(from var(--brand-2) .82 calc(c * .62) h);
+  --gold-lo: oklch(from var(--brand-2) .6 calc(c * .7) h);
+  --gold-glint: oklch(from var(--brand-2) .97 calc(c * .2) h);   /* the brightest point of the gold button */
+
+  /* LinkedIn's empty profile (no banner, no photo yet): a cool grey in the main colour's family */
+  --li-blank: linear-gradient(120deg, oklch(from var(--brand) .91 .01 h), oklch(from var(--brand) .855 .016 h));
+  --li-avatar: oklch(from var(--brand) .8 .02 h);
+
+  /* semantic colours (meaning, not brand): warnings and the annotated bad post */
+  --flag: #8f5410;
+  --flag-soft: #f7eee2;
+  --tell: #9e2f22;
+  --tell-soft: #f7e3de;
+
+  --shadow: 0 6px 18px color-mix(in oklch, var(--photo-ink) 7%, transparent);
+
+  /* placeholder "photographs" for .photo bands without an image: a dusk horizon in the two colours */
+  --photo-img:
+    radial-gradient(ellipse 55% 18% at 64% 64%, color-mix(in oklch, var(--gold) 60%, transparent), transparent 70%),
+    linear-gradient(180deg, oklch(from var(--brand) .3 calc(c * .55) h) 0%, oklch(from var(--brand) .48 calc(c * .8) h) 28%,
+      oklch(from var(--brand) .62 calc(c * .5) h) 46%, oklch(from var(--brand-2) .7 calc(c * .6) h) 58%, var(--gold) 64.6%,
+      oklch(from var(--brand) .3 calc(c * .45) h) 65%, oklch(from var(--brand) .25 calc(c * .4) h) 74%, oklch(from var(--brand) .18 calc(c * .35) h) 100%);
+  --photo-img-2:
+    radial-gradient(ellipse 70% 22% at 30% 70%, color-mix(in oklch, var(--gold) 50%, transparent), transparent 70%),
+    linear-gradient(180deg, oklch(from var(--brand) .28 calc(c * .55) h) 0%, oklch(from var(--brand) .45 calc(c * .75) h) 40%,
+      oklch(from var(--brand-2) .68 calc(c * .55) h) 66%, var(--gold) 69.6%, oklch(from var(--brand) .27 calc(c * .45) h) 70%, oklch(from var(--brand) .16 calc(c * .35) h) 100%);
+}
+.csx{ color-scheme: light; }
+
+/* ---------- derived: dark ---------- */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg: oklch(from var(--brand) .17 .022 h);
+    --bg-elevated: oklch(from var(--brand) .215 .028 h);
+    --ink: oklch(from var(--brand) .95 .012 h);
+    --muted: oklch(from var(--brand) .75 .035 h);
+    --line: oklch(from var(--brand) .31 .04 h);
+    --accent: oklch(from var(--brand) .76 calc(c * .75) h);
+    --accent-dark: oklch(from var(--brand) .68 calc(c * .75) h);
+    --accent-soft: oklch(from var(--brand) .27 calc(c * .32) h);
+    --on-accent: oklch(from var(--brand) .15 .03 h);
+    --pop: oklch(from var(--brand-2) .78 c h);
+    --pop-soft: oklch(from var(--brand-2) .28 calc(c * .32) h);
+    --pop-ink: oklch(from var(--brand-2) .8 c h);
+    --peach: oklch(from var(--brand-2) .27 calc(c * .3) calc(h - 22));
+    --flag: #d9a066; --flag-soft: #2a2015; --tell: #f0a08e; --tell-soft: #33201b;
+    --shadow: 0 6px 18px #00000033;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg: oklch(from var(--brand) .17 .022 h);
+  --bg-elevated: oklch(from var(--brand) .215 .028 h);
+  --ink: oklch(from var(--brand) .95 .012 h);
+  --muted: oklch(from var(--brand) .75 .035 h);
+  --line: oklch(from var(--brand) .31 .04 h);
+  --accent: oklch(from var(--brand) .76 calc(c * .75) h);
+  --accent-dark: oklch(from var(--brand) .68 calc(c * .75) h);
+  --accent-soft: oklch(from var(--brand) .27 calc(c * .32) h);
+  --on-accent: oklch(from var(--brand) .15 .03 h);
+  --pop: oklch(from var(--brand-2) .78 c h);
+  --pop-soft: oklch(from var(--brand-2) .28 calc(c * .32) h);
+  --pop-ink: oklch(from var(--brand-2) .8 c h);
+  --peach: oklch(from var(--brand-2) .27 calc(c * .3) calc(h - 22));
+  --flag: #d9a066; --flag-soft: #2a2015; --tell: #f0a08e; --tell-soft: #33201b;
+  --shadow: 0 6px 18px #00000033;
+  color-scheme: dark;
+}
+
+/* ---------- old browsers (no relative colours): fixed navy & gold values ---------- */
+@supports not (color: oklch(from red l c h)){
+  :root, .csx{
+    --bg: #f8f9fc; --ink: #131a2b; --muted: #535b70; --line: #e2e5ee;
+    --accent: #1e2f5c; --accent-dark: #15224a; --accent-deep: #111b3a; --accent-tint: #b7c0dc; --accent-soft: #e6eaf4;
+    --pop: #e3a535; --pop-soft: #fbefd6; --pop-ink: #9a6a12; --peach: #fdeadb;
+    --grad-from: #1e2f5c; --grad-to: #2c5a6e;
+    --photo-ink: #121a2e; --cream: #fdfbf6; --gold-hi: #fbe3b5; --gold: #eab468; --gold-lo: #b97a33; --gold-glint: #fff6dc;
+    --li-blank: linear-gradient(120deg, #dfe2e9, #cdd2dc); --li-avatar: #b9c0cc;
+    --shadow: 0 6px 18px #02091510;
+    --photo-img: linear-gradient(180deg, #15306f 0%, #2d5fc4 28%, #5f82d6 46%, #e8937a 58%, #ffc67a 64.6%, #1e3566 65%, #0f1d3a 100%);
+    --photo-img-2: linear-gradient(180deg, #142c66 0%, #2a58b8 40%, #e09078 66%, #ffbf78 69.6%, #1b3160 70%, #0e1b36 100%);
+  }
+}

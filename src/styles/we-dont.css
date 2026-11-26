@@ -1,0 +1,83 @@
+/* ===== #4 We don't (WeDont.jsx). Prefix wd-. =====
+   The one dark chapter on the home page: navy, full screen. Each refused practice gets crossed out by a gold
+   stroke as it scrolls past the middle of the screen (--p per row, 0 → 1); the struck line dims and the
+   "instead" note below it comes up to full strength. --p defaults to 1, so without motion everything reads
+   as already crossed out. */
+.wd{
+  position: relative; min-height: 100vh; min-height: 100svh;
+  padding-block: clamp(5rem, 11vw, 8.5rem);
+  /* the brand navy (not the near-black ink), lit with a royal-blue glow top right and a faint sunrise gold bottom left */
+  background:
+    radial-gradient(65% 55% at 88% 0%, color-mix(in oklch, oklch(from var(--brand) .5 calc(c * 1.7) h) 45%, transparent), transparent 70%),
+    radial-gradient(55% 45% at 0% 100%, color-mix(in oklch, var(--gold) 16%, transparent), transparent 70%),
+    linear-gradient(165deg, var(--brand) 0%, oklch(from var(--brand) .27 c h) 100%);
+  color: var(--cream);
+}
+.wd :focus-visible{ outline-color: var(--cream); }
+.wd{ padding-block: clamp(3rem, 8vh, 5rem); display: grid; align-content: center; }   /* 7 Nov 2026: one screen (was clamp(5rem, 11vw, 8.5rem)) */
+
+.wd-grid{ display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; }
+.wd-aside{ position: sticky; top: calc(var(--nav-bottom, 68px) + clamp(2rem, 8vh, 5rem)); display: grid; gap: 1rem; }
+.wd-marker{ color: var(--pop); }
+/* REPLACED 7 Nov 2026 (one heading style for every numbered section):
+.wd-h{ font: 300 clamp(3.6rem, 9vw, 8rem)/.92 var(--serif); letter-spacing: -.045em; color: var(--cream); font-style: italic; } */
+.wd-h{ font: 400 clamp(2rem, 3.4vw, 2.75rem)/1.12 var(--serif); letter-spacing: -.035em; color: var(--cream); font-style: normal; }
+.wd-sub{ max-width: 26ch; margin: 0; font: 400 clamp(1.1rem, 1.6vw, 1.3rem)/1.45 var(--serif); color: color-mix(in oklch, var(--cream) 86%, transparent); }
+
+.wd-list{ list-style: none; margin: 0; padding: 0; display: grid; }
+.wd-row{
+  --p: 1;
+  display: grid; gap: .85rem;
+  padding-block: clamp(.9rem, 2.2vh, 1.5rem);   /* was clamp(1.75rem, 4vw, 2.75rem); tighter since 7 Nov 2026 so #4 fits one screen */
+  border-top: 1px solid color-mix(in oklch, var(--cream) 14%, transparent);
+}
+.wd-row:last-child{ border-bottom: 1px solid color-mix(in oklch, var(--cream) 14%, transparent); }
+
+.wd-no{
+  margin: 0; font: 400 clamp(1.6rem, 2.6vw, 2.2rem)/1.15 var(--serif);   /* the site card-title size (was clamp(1.55rem, 3vw, 2.45rem)/1.18) */
+   letter-spacing: -.025em; text-wrap: balance;
+  color: color-mix(in oklch, var(--cream) calc(100% - 22% * var(--p)), transparent);
+}
+/* the pen stroke: one background per line fragment (box-decoration-break), so wrapped sentences are struck on every line */
+.wd-strike{
+  background-image: linear-gradient(var(--pop), var(--pop));
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: calc(var(--p) * 100%) .06em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.wd-instead{
+  margin: 0; max-width: 46ch; padding-left: 1.1rem; position: relative;
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.6; font-weight: 500;
+  color: color-mix(in oklch, var(--cream) calc(84% + 16% * var(--p)), transparent);
+}
+.wd-instead::before{
+  content: ""; position: absolute; left: 0; top: .55em; width: .45rem; height: .45rem; border-radius: 50%;
+  background: color-mix(in oklch, var(--pop) calc(35% + 65% * var(--p)), transparent);
+}
+
+@media (max-width: 900px){
+  .wd-grid{ grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .wd-aside{ position: static; }
+}
+/* Phones (11 Nov 2026): #4, its heading and sub-line stay pinned while the list scrolls under them. */
+@media (max-width: 900px){
+  html.js .wd-aside{
+    position: sticky; top: var(--nav-bottom, 68px); z-index: 3;
+    grid-template-columns: auto minmax(0, 1fr); column-gap: .6rem; row-gap: .25rem; align-items: baseline;
+    margin-inline: calc(-1 * var(--gutter-l, 1.25rem)) calc(-1 * var(--gutter-r, 1.25rem));
+    padding: .7rem var(--gutter-r, 1.25rem) .65rem var(--gutter-l, 1.25rem);
+    background: color-mix(in oklch, var(--brand) 94%, transparent);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border-bottom: 1px solid color-mix(in oklch, var(--cream) 14%, transparent);
+  }
+  html.js .wd-marker{ font-size: 1.4rem; }
+  html.js .wd-h{ font-size: 1.4rem; line-height: 1.16; }
+  html.js .wd-sub{ grid-column: 2; max-width: none; font-size: .95rem; line-height: 1.35; }
+  html.js .wd-row:first-child{ border-top: 0; }
+}
+
+/* 16 Nov 2026, on request: no strike-through on the "We don't" lines (all screens), and the lines at full cream
+   since they are no longer crossed out. Was: the gold stroke above (.wd-strike) and the line dimmed to 78%. */
+.wd-strike{ background-image: none; }
+.wd-no{ color: var(--cream); }

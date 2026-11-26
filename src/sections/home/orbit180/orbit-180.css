@@ -1,0 +1,630 @@
+/* ===== ORBIT · 180 (sections/home/orbit180). Prefix orb-. =====
+   The first 180 days as a star being born: a 3D scene (scene.js) under an HTML layer (Overlay.jsx + overlay.js).
+   This section has its own light/dark theme (data-orbit-theme on .orb); the rest of the site stays light.
+   Every colour derives from the two seed colours in colors.css, so the palette switcher keeps working, and the
+   --orb-bg / dust / lit / core / glow / ghost tokens are read by the 3D scene (colors.js).
+
+   Two modes:
+     plain page (default): reduced motion, no WebGL or a short screen. Everything stacked and fully visible.
+     .is-live            : the pinned full-screen scene. The stage (.orb-pin) is a size container, so the layout
+                           follows the stage itself: "wide" (≥ 900px and landscape) or "tall" (phones, portrait).
+                           This matches layoutFor() in Orbit180.jsx and the composition the scene draws. */
+
+/* ---------- tokens: dark (default) ---------- */
+.orb{
+  --orb-bg: oklch(from var(--brand) .17 calc(c * .32) h);
+  --orb-bg-2: oklch(from var(--brand) .22 calc(c * .42) h);
+  --orb-ink: oklch(from var(--brand) .965 .012 h);
+  --orb-muted: oklch(from var(--brand) .8 .028 h);
+  --orb-faint: oklch(from var(--brand) .66 .03 h);
+  --orb-accent: oklch(from var(--brand-2) .83 calc(c * .95) h);       /* gold text and marks */
+  --orb-accent-line: color-mix(in oklch, var(--orb-accent) 55%, transparent);
+  --orb-line: color-mix(in oklch, var(--orb-ink) 13%, transparent);
+  --orb-glass: color-mix(in oklch, oklch(from var(--brand) .27 calc(c * .45) h) 58%, transparent);
+  --orb-glass-solid: oklch(from var(--brand) .235 calc(c * .42) h / .94);
+  --orb-glass-line: color-mix(in oklch, var(--orb-ink) 15%, transparent);
+  --orb-glass-hi: color-mix(in oklch, var(--orb-ink) 9%, transparent);
+  --orb-shadow: oklch(from var(--brand) .08 .02 h / .45);
+  --orb-scrim: color-mix(in oklch, var(--orb-bg) 82%, transparent);
+  --orb-icon-bg: color-mix(in oklch, var(--orb-accent) 16%, transparent);
+  --orb-cta-bg: var(--orb-accent);
+  --orb-cta-ink: oklch(from var(--brand) .17 calc(c * .4) h);
+  --orb-stopped: oklch(from var(--brand) .25 .012 h);
+  --orb-stopped-ink: oklch(from var(--brand) .72 .01 h);
+  /* the 3D scene's colours (colors.js) */
+  --orb-dust: oklch(from var(--brand) .58 calc(c * .5) h);
+  --orb-lit: oklch(from var(--brand-2) .84 c h);
+  --orb-core: oklch(from var(--brand-2) .78 c h);
+  --orb-glow: oklch(from var(--brand-2) .9 calc(c * .75) h);
+  --orb-ghost: oklch(from var(--brand) .62 .012 h);
+  --orb-run: 760svh;
+  color-scheme: dark;
+}
+
+/* ---------- tokens: light ---------- */
+.orb[data-orbit-theme="light"]{
+  --orb-bg: oklch(from var(--brand-2) .975 .014 h);
+  --orb-bg-2: oklch(from var(--brand-2) .945 .028 h);
+  --orb-ink: oklch(from var(--brand) .22 .045 h);
+  --orb-muted: oklch(from var(--brand) .43 .04 h);
+  --orb-faint: oklch(from var(--brand) .55 .03 h);
+  --orb-accent: oklch(from var(--brand-2) .5 calc(c * .95) h);        /* dark gold: AA on cream */
+  --orb-accent-line: color-mix(in oklch, var(--brand-2) 70%, transparent);
+  --orb-line: color-mix(in oklch, var(--orb-ink) 12%, transparent);
+  --orb-glass: oklch(1 0 0 / .62);
+  --orb-glass-solid: oklch(from var(--brand-2) .995 .006 h / .95);
+  --orb-glass-line: color-mix(in oklch, var(--orb-ink) 11%, transparent);
+  --orb-glass-hi: oklch(1 0 0 / .85);
+  --orb-shadow: oklch(from var(--brand) .3 .05 h / .12);
+  --orb-scrim: color-mix(in oklch, var(--orb-bg) 86%, transparent);
+  --orb-icon-bg: color-mix(in oklch, var(--brand-2) 18%, transparent);
+  --orb-cta-bg: oklch(from var(--brand) min(l, .32) c h);
+  --orb-cta-ink: #fff;
+  --orb-stopped: oklch(from var(--brand) .93 .006 h);
+  --orb-stopped-ink: oklch(from var(--brand) .47 .012 h);
+  --orb-dust: oklch(from var(--brand) .5 calc(c * .55) h);
+  --orb-lit: oklch(from var(--brand-2) .7 c h);
+  --orb-core: oklch(from var(--brand-2) .74 c h);
+  --orb-glow: oklch(from var(--brand-2) .82 calc(c * .8) h);
+  --orb-ghost: oklch(from var(--brand) .72 .01 h);
+  color-scheme: light;
+}
+
+/* old browsers without relative colours: fixed navy & gold */
+@supports not (color: oklch(from red l c h)){
+  .orb{
+    --orb-bg: #0f1730; --orb-bg-2: #16213f; --orb-ink: #f6f4ee; --orb-muted: #c3c8d6; --orb-faint: #949bb0;
+    --orb-accent: #f0bf5e; --orb-accent-line: #f0bf5e8c; --orb-line: #f6f4ee21;
+    --orb-glass: #1e2a4c94; --orb-glass-solid: #18223ff0; --orb-glass-line: #f6f4ee26; --orb-glass-hi: #f6f4ee17;
+    --orb-shadow: #02061273; --orb-scrim: #0f1730d1; --orb-icon-bg: #f0bf5e29; --orb-cta-bg: #f0bf5e; --orb-cta-ink: #0f1730;
+    --orb-stopped: #262a33e6; --orb-stopped-ink: #a7abb4;
+    --orb-dust: #5a6a99; --orb-lit: #f4c15f; --orb-core: #eab04a; --orb-glow: #fbdca0; --orb-ghost: #8a8f99;
+  }
+  .orb[data-orbit-theme="light"]{
+    --orb-bg: #fbf7ef; --orb-bg-2: #f4ecdc; --orb-ink: #172036; --orb-muted: #4a5470; --orb-faint: #6c7489;
+    --orb-accent: #8a5a00; --orb-accent-line: #e3a535b3; --orb-line: #1720361f;
+    --orb-glass: #ffffff9e; --orb-glass-solid: #fffdf8f2; --orb-glass-line: #1720361c; --orb-glass-hi: #ffffffd9;
+    --orb-shadow: #1e2f5c1f; --orb-scrim: #fbf7efdb; --orb-icon-bg: #e3a5352e; --orb-cta-bg: #1e2f5c; --orb-cta-ink: #fff;
+    --orb-stopped: #eceef2eb; --orb-stopped-ink: #5f6470;
+    --orb-dust: #4d5f93; --orb-lit: #d99a2b; --orb-core: #e3a535; --orb-glow: #f2c777; --orb-ghost: #a9adb5;
+  }
+}
+
+/* ---------- section ---------- */
+.orb{
+  position: relative;
+  padding-block: var(--section-y);
+  background: var(--orb-bg);
+  color: var(--orb-ink);
+  transition: background-color .5s var(--ease), color .5s var(--ease);
+}
+.orb :focus-visible{ outline: 2px solid var(--orb-accent); outline-offset: 3px; }
+.orb-sr{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.orb em{ font-style: italic; }
+
+.orb-head{ display: grid; gap: 1rem; margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+.orb-head > *{ max-width: 46rem; }
+.orb-kicker{ font: 500 1rem/1.3 var(--font); color: var(--orb-accent); }
+.orb-head h2{ color: var(--orb-ink); }
+.orb-lede{ font-size: 1.125rem; line-height: 1.6; color: var(--orb-muted); max-width: 56ch; }
+
+.orb-canvas{ display: none; }
+
+/* ---------- shared pieces ---------- */
+.orb-glass{
+  background: var(--orb-glass-solid);
+  border: 1px solid var(--orb-glass-line);
+  box-shadow: inset 0 1px 0 var(--orb-glass-hi), 0 12px 32px -14px var(--orb-shadow);
+}
+.orb-avatar{
+  display: inline-grid; place-items: center; flex: none;
+  width: 2.75rem; aspect-ratio: 1; border-radius: 50%;
+  background: linear-gradient(140deg, var(--orb-bg-2), color-mix(in oklch, var(--orb-accent) 30%, var(--orb-bg-2)));
+  border: 1px solid var(--orb-glass-line);
+  font: 500 .85rem/1 var(--font); letter-spacing: .02em; color: var(--orb-ink);
+}
+.orb-avatar--sm{ width: 2rem; font-size: .7rem; }
+.orb-tier{
+  display: inline-block; margin-left: .5rem; padding: .18rem .45rem; border: 1px solid var(--orb-accent-line); border-radius: 4px;
+  font: 500 .68rem/1.2 var(--font); letter-spacing: .01em; color: var(--orb-accent); vertical-align: .08em; white-space: nowrap;
+}
+
+/* notification card */
+.orb-note{
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .2rem .8rem; align-items: start;
+  padding: .85rem .95rem; border-radius: 14px; list-style: none;
+}
+.orb-note__icon{
+  display: grid; place-items: center; width: 2.1rem; aspect-ratio: 1; border-radius: 10px;
+  background: var(--orb-icon-bg); color: var(--orb-accent);
+}
+.orb-note__title{ margin: 0; font: 500 .95rem/1.3 var(--font); color: var(--orb-ink); }
+.orb-note__body{ margin: .15rem 0 0; font-size: .85rem; line-height: 1.4; color: var(--orb-muted); }
+.orb-note--hero .orb-note__body{ font: italic 400 1.02rem/1.38 var(--serif); color: var(--orb-ink); }
+.orb-note__time{ font: 500 .72rem/1.6 var(--font); color: var(--orb-faint); font-variant-numeric: tabular-nums; }
+.orb-note__day{ display: none; }
+
+/* the two futures */
+.orb-future{
+  display: grid; gap: .85rem; padding: clamp(1rem, 2.4vw, 1.4rem); border-radius: 16px;
+  border: 1px solid var(--orb-glass-line); background: var(--orb-glass-solid);
+}
+.orb-future__label{ margin: 0; font: 500 .78rem/1.2 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--orb-muted); }
+.orb-future__who{ display: flex; gap: .75rem; align-items: center; }
+.orb-future__name{ margin: 0; font: 400 1.15rem/1.2 var(--serif); }
+.orb-future__headline{ margin: .1rem 0 0; font-size: .88rem; color: var(--orb-muted); }
+.orb-future__stats{ display: flex; gap: 1.5rem; margin: 0; }
+.orb-future__stats dt{ font: 500 .72rem/1.2 var(--font); color: var(--orb-muted); }
+.orb-future__stats dd{ margin: .2rem 0 0; font: 400 1.7rem/1 var(--serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.orb-future__rows{ display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; font-size: .88rem; line-height: 1.4; }
+.orb-future__rows li{ position: relative; padding-left: 1.1rem; }
+.orb-future__rows li::before{ content: ""; position: absolute; left: 0; top: .5em; width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; opacity: .5; }
+.orb-future__status{ display: flex; align-items: center; gap: .5rem; margin: 0; font: 500 .8rem/1.2 var(--font); }
+.orb-future__dot{ width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; }
+
+.orb-future--stopped{ background: var(--orb-stopped); color: var(--orb-stopped-ink); border-style: dashed; }
+.orb-future--stopped .orb-avatar{ background: transparent; color: var(--orb-stopped-ink); filter: grayscale(1); }
+.orb-future--stopped .orb-future__headline,
+.orb-future--stopped .orb-future__stats dt,
+.orb-future--stopped .orb-future__label{ color: var(--orb-stopped-ink); }
+.orb-future--stopped .orb-future__rows li::before{ background: transparent; border: 1px solid currentColor; }
+
+.orb-future--kept{
+  border-color: var(--orb-accent-line);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--orb-accent) 25%, transparent), 0 24px 60px -24px color-mix(in oklch, var(--orb-core) 55%, transparent);
+}
+.orb-future--kept .orb-future__label, .orb-future--kept .orb-future__status{ color: var(--orb-accent); }
+.orb-future--kept .orb-future__rows li::before{ background: var(--orb-accent); opacity: 1; }
+
+.orb .orb-cta{ background: var(--orb-cta-bg); color: var(--orb-cta-ink); border-color: transparent; }
+.orb .orb-cta:hover{ background: color-mix(in oklch, var(--orb-cta-bg) 88%, var(--orb-ink)); }
+.orb-finale__note{ margin: 0; font-size: .82rem; line-height: 1.5; color: var(--orb-faint); }
+
+/* =====================================================================================================
+   PLAIN PAGE (no .is-live): reduced motion, no WebGL, short screens. Calm, fully visible, readable.
+   ===================================================================================================== */
+.orb:not(.is-live) .orb-ui{
+  max-width: calc(var(--max) + var(--gutter-l) + var(--gutter-r));
+  margin-inline: auto; padding-inline: var(--gutter-l) var(--gutter-r);
+  display: grid; gap: clamp(2rem, 5vw, 3.5rem);
+  grid-template-areas: "feed" "phase" "finale";   /* was "feed" "phase" "dip" "finale" (dip message removed 7 Nov 2026) */
+}
+@media (min-width: 900px){
+  .orb:not(.is-live) .orb-ui{ grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "feed phase" "finale finale"; /* was "feed phase" "dip dip" "finale finale" */ column-gap: clamp(2rem, 5vw, 4rem); }
+}
+.orb:not(.is-live) :is(.orb-top, .orb-hero, .orb-pile, .orb-rail, .orb-months, .orb-feed__h-live, .orb-feed__count, .orb-note__time){ display: none; }
+/* overlay.js inline styles never leak into the plain page */
+.orb:not(.is-live) .orb-note{ transform: none !important; opacity: 1 !important; }
+
+.orb:not(.is-live) .orb-feed{ grid-area: feed; }
+.orb:not(.is-live) :is(.orb-feed__h, .orb-phase__h){ margin-bottom: 1.25rem; font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
+.orb:not(.is-live) .orb-notes{ position: relative; display: grid; gap: .65rem; margin: 0; padding: 0 0 0 1.4rem; }
+.orb:not(.is-live) .orb-notes::before{ content: ""; position: absolute; left: .3rem; top: .6rem; bottom: .6rem; width: 1px; background: var(--orb-line); }
+.orb:not(.is-live) .orb-note{ position: relative; grid-template-columns: auto minmax(0, 1fr); }
+.orb:not(.is-live) .orb-note::before{ content: ""; position: absolute; left: calc(-1.1rem - 4px); top: 1.25rem; width: 9px; height: 9px; border-radius: 50%; background: var(--orb-accent); }
+.orb:not(.is-live) .orb-note__day{ display: block; grid-column: 2; order: -1; font: 500 .74rem/1.2 var(--font); color: var(--orb-accent); }
+.orb:not(.is-live) .orb-note__icon{ grid-row: span 2; }
+
+.orb:not(.is-live) .orb-phase{ grid-area: phase; }
+.orb:not(.is-live) .orb-phase__list{ display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.orb:not(.is-live) .orb-phase__item{ padding-block: 1.1rem; border-top: 1px solid var(--orb-line); }
+.orb:not(.is-live) .orb-phase__item:last-child{ border-bottom: 1px solid var(--orb-line); }
+
+.orb:not(.is-live) .orb-dip{
+  grid-area: dip; padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: 16px; text-align: center;
+  background: var(--orb-bg-2); border: 1px solid var(--orb-line);
+}
+.orb:not(.is-live) .orb-finale{ grid-area: finale; display: grid; gap: clamp(1.25rem, 3vw, 2rem); }
+.orb:not(.is-live) .orb-futures{ display: grid; gap: 1rem; }
+@media (min-width: 700px){ .orb:not(.is-live) .orb-futures{ grid-template-columns: 1fr 1fr; } }
+.orb:not(.is-live) .orb-finale__cta{ display: grid; justify-items: start; gap: .75rem; }
+
+/* phase item (both modes) */
+.orb-phase__meta{ display: flex; gap: .4rem .9rem; flex-wrap: wrap; margin: 0; font: 500 .74rem/1.3 var(--font); color: var(--orb-faint); }
+.orb-phase__n{ color: var(--orb-accent); }
+.orb-phase__title{ margin: .3rem 0 .6rem; font-size: 1.35rem; }
+.orb-phase__cols{ display: grid; grid-template-columns: 1fr 1fr; gap: .9rem 1.4rem; }
+.orb-phase__col-h{ margin: 0 0 .35rem; font: 500 .74rem/1.3 var(--font); color: var(--orb-muted); }
+.orb-phase__col ul{ display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.orb-phase__col li{ position: relative; padding-left: .95rem; font-size: .86rem; line-height: 1.4; }
+.orb-phase__col li::before{ content: ""; position: absolute; left: 0; top: .52em; width: .36rem; height: .36rem; border-radius: 50%; background: var(--orb-accent); }
+
+.orb-dip__kicker{ margin: 0 0 .6rem; font: 500 .78rem/1.3 var(--font); letter-spacing: .04em; color: var(--orb-accent); }
+.orb-dip__line{ margin: 0; font: 300 clamp(1.9rem, 4vw, 3.1rem)/1.08 var(--serif); letter-spacing: -.03em; }
+.orb-dip__line em{ display: block; }
+.orb-dip__text{ margin: .8rem auto 0; max-width: 34ch; font-size: 1rem; line-height: 1.5; color: var(--orb-muted); }
+.orb-finale__kicker{ margin: 0 0 .4rem; font: 500 .8rem/1.2 var(--font); color: var(--orb-accent); }
+.orb-finale__h{ font-size: clamp(1.8rem, 3.6vw, 2.8rem); }
+
+/* =====================================================================================================
+   THE SCROLL SCENE (.is-live)
+   ===================================================================================================== */
+.orb.is-live{ padding-bottom: 0; }
+.orb.is-live .orb-track{ height: calc(100svh - var(--nav-bottom) + var(--orb-run)); }
+.orb.is-live .orb-pin{
+  position: sticky; top: var(--nav-bottom); height: calc(100svh - var(--nav-bottom)); overflow: hidden;
+  container: orb / size; isolation: isolate;
+  /* what shows while the scene loads (and under it): a quiet glow where the sphere will be */
+  background:
+    radial-gradient(38% 42% at 38% 52%, color-mix(in oklch, var(--orb-core) 14%, transparent), transparent 70%),
+    var(--orb-bg);
+}
+.orb.is-live .orb-canvas{
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
+  opacity: 0; transition: opacity .9s var(--ease);
+}
+.orb.is-live.has-scene .orb-canvas{ opacity: 1; }
+
+.orb.is-live .orb-ui{
+  --fin: 0;
+  --x: max(var(--gutter-l), calc((100cqw - 1320px) / 2));      /* left/right edge of the stage's content */
+  --x-r: max(var(--gutter-r), calc((100cqw - 1320px) / 2));
+  --y: clamp(.9rem, 3cqh, 1.9rem);
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+}
+/* soft scrims so text at the top and bottom never sits on raw particles */
+.orb.is-live .orb-ui::before,
+.orb.is-live .orb-ui::after{ content: ""; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 0; }
+.orb.is-live .orb-ui::before{ top: 0; height: 9.5rem; background: linear-gradient(var(--orb-scrim), transparent); }
+.orb.is-live .orb-ui::after{ bottom: 0; height: 8rem; background: linear-gradient(transparent, var(--orb-scrim)); }
+.orb.is-live .orb-ui > *{ position: absolute; z-index: 1; }
+.orb.is-live :is(.orb-phase__h, .orb-feed__h-static, .orb-note__day){ display: none; }
+
+/* glass: real blur on capable devices, a cheap solid look on phones / low-end (blur over live WebGL is costly) */
+.orb.is-live[data-tier="full"] .orb-glass{
+  background: var(--orb-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35);
+}
+.orb.is-live[data-tier="lite"] .orb-glass{
+  background: linear-gradient(160deg, var(--orb-glass-solid), color-mix(in oklch, var(--orb-glass-solid) 100%, var(--orb-bg) 18%));
+}
+
+/* everything except the finale and the theme button fades out as the finale arrives */
+.orb.is-live :is(.orb-when, .orb-chip, .orb-stats, .orb-tag, .orb-feed, .orb-phase){
+  transition: opacity .3s linear;
+}
+.orb.is-live .orb-ui.is-fin :is(.orb-when, .orb-chip, .orb-stats, .orb-tag, .orb-feed, .orb-phase){
+  opacity: clamp(0, calc(1 - var(--fin) * 2.6), 1);
+}
+
+/* ---------- top bar ---------- */
+.orb.is-live .orb-top{
+  top: var(--y); left: var(--x); right: var(--x-r); z-index: 5;
+  /* tall: day + theme button, then the act, then the counters on one quiet line */
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "when toggle" "stats stats";
+  align-items: start; gap: .55rem 1rem;
+}
+.orb.is-live .orb-when{ grid-area: when; min-width: 0; }
+.orb.is-live .orb-toggle{ grid-area: toggle; }
+.orb.is-live .orb-stats{ grid-area: stats; gap: 1.4rem; }
+.orb.is-live .orb-stats > div{ display: flex; align-items: baseline; gap: .45rem; }
+.orb.is-live .orb-stats dd{ margin: 0; min-width: 0; font-size: 1.2rem; }
+.orb.is-live .orb-tag{ display: none; }
+.orb-day{ margin: 0; font: 300 clamp(2.2rem, 4.4cqw, 3.5rem)/.95 var(--serif); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.orb-day__word{ font-style: italic; }
+.orb-day__of{ font-size: .36em; letter-spacing: 0; color: var(--orb-muted); }
+.orb-act{ display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem; margin: .55rem 0 0; }
+.orb-act__title{ font: 500 .76rem/1.3 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--orb-accent); }
+.orb-act__line{ font: italic 400 1.08rem/1.3 var(--serif); color: var(--orb-ink); }
+.orb.is-live .orb-ui[data-act="dip"] .orb-act__line{ visibility: hidden; }   /* the dip shows just its title here; the phase panel says the rest */
+
+.orb-chip{
+  display: none; align-items: center; gap: .6rem; max-width: 19rem; padding: .4rem .85rem .4rem .4rem; border-radius: 999px;
+  background: var(--orb-glass-solid); border: 1px solid var(--orb-glass-line);
+}
+.orb.is-live .orb-chip{ display: none; opacity: var(--k, 0); transform: translateY(calc((1 - var(--k, 0)) * -6px)); visibility: hidden; }
+.orb.is-live .orb-chip.is-on{ visibility: visible; }
+.orb-chip__text{ display: grid; min-width: 0; }
+.orb-chip__name{ font: 500 .82rem/1.2 var(--font); }
+.orb-chip__headline{ font-size: .76rem; line-height: 1.25; color: var(--orb-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.orb-stats{ display: flex; gap: clamp(1rem, 2.4cqw, 2.25rem); margin: 0; }
+.orb-stats dt{ font: 500 .74rem/1.2 var(--font); color: var(--orb-muted); }
+.orb-stats dd{ margin: .25rem 0 0; min-width: 4.4ch; font: 400 clamp(1.35rem, 2.3cqw, 1.9rem)/1 var(--serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.orb-tag{
+  align-self: center; padding: .32rem .5rem; border: 1px solid var(--orb-line); border-radius: 4px;
+  font: 500 .7rem/1 var(--font); color: var(--orb-muted);
+}
+.orb-toggle{
+  pointer-events: auto; flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0;
+  border-radius: 50%; border: 1px solid var(--orb-glass-line); background: var(--orb-glass-solid); color: var(--orb-ink);
+  cursor: pointer; transition: background-color .25s var(--ease), border-color .25s var(--ease), transform .25s var(--ease);
+}
+.orb-toggle:hover{ border-color: var(--orb-accent-line); transform: rotate(-12deg); }
+.orb:not(.is-live) .orb-toggle{ display: none; }
+
+/* ---------- act 1: profile card over the sphere ---------- */
+.orb.is-live .orb-hero{
+  --k: 1; --t: 1;
+  left: 50cqw; top: 36.5cqh; width: min(21rem, 86cqw); z-index: 3;
+  display: flex; flex-direction: column;
+  opacity: var(--k);
+  transform: translate(-50%, calc(-50% - (1 - var(--k)) * 3rem)) scale(calc(.82 + .18 * var(--k)));
+  transform-origin: 50% 0;
+}
+.orb.is-live .orb-hero.is-gone{ visibility: hidden; }
+.orb-profile{ border-radius: 16px; overflow: hidden; }
+.orb-profile__banner{
+  height: 4.25rem;
+  background: repeating-linear-gradient(135deg, color-mix(in oklch, var(--orb-faint) 22%, transparent) 0 6px, transparent 6px 12px), color-mix(in oklch, var(--orb-faint) 18%, transparent);
+  transition: background .8s var(--ease);
+}
+.orb-profile.is-rebuilt .orb-profile__banner{
+  background: radial-gradient(70% 140% at 85% 120%, color-mix(in oklch, var(--orb-core) 75%, transparent), transparent 60%),
+    linear-gradient(110deg, oklch(from var(--brand) .32 calc(c * .7) h), oklch(from var(--brand) .45 calc(c * .8) h));
+}
+.orb-profile__body{ padding: 0 1.1rem 1.1rem; }
+.orb-profile__avatar{ width: 3.6rem; margin-top: -1.8rem; border: 3px solid var(--orb-bg); filter: grayscale(1); transition: filter .8s var(--ease); }
+.orb-profile.is-rebuilt .orb-profile__avatar{ filter: none; }
+.orb-profile__name{ margin: .5rem 0 0; font: 400 1.3rem/1.2 var(--serif); }
+.orb-profile__headline{ margin: .2rem 0 0; min-height: 1.4em; font-size: .95rem; line-height: 1.4; color: var(--orb-muted); }
+.orb-profile.is-typing .orb-profile__headline{ color: var(--orb-ink); }
+.orb-profile__typed{ color: var(--orb-ink); font-weight: 500; }
+.orb-caret{ display: none; width: 2px; height: 1.05em; margin-left: 1px; vertical-align: -.15em; background: var(--orb-accent); }
+.orb-profile.has-caret .orb-caret{ display: inline-block; animation: orb-blink 1s steps(1) infinite; }
+@keyframes orb-blink{ 50%{ opacity: 0; } }
+.orb-profile__about{ display: grid; margin: .7rem 0 0; padding-top: .7rem; border-top: 1px solid var(--orb-line); font-size: .85rem; line-height: 1.45; }
+.orb-profile__about > *{ grid-area: 1 / 1; transition: opacity .6s var(--ease); }
+.orb-profile__about-before{ font-style: italic; color: var(--orb-faint); }
+.orb-profile__about-after{ opacity: 0; }
+.orb-profile.is-rebuilt .orb-profile__about-before{ opacity: 0; }
+.orb-profile.is-rebuilt .orb-profile__about-after{ opacity: 1; }
+.orb-today{
+  order: -1; margin: 0 0 .85rem; text-align: center; opacity: var(--t, 0);
+  font: 300 clamp(1.35rem, 2.4cqw, 1.8rem)/1.2 var(--serif); letter-spacing: -.02em;
+}
+
+/* ---------- the dip ---------- */
+.orb.is-live .orb-dip{
+  --k: 0;
+  left: 50cqw; top: 47cqh; width: min(34rem, 88cqw); z-index: 4; text-align: center;   /* under the sphere (34%), so the line never sits on it */
+  opacity: var(--k); transform: translate(-50%, calc(-50% + (1 - var(--k)) * 14px)); visibility: hidden;
+}
+.orb.is-live .orb-dip.is-on{ visibility: visible; }
+.orb.is-live .orb-dip::before{
+  content: ""; position: absolute; inset: -3rem -4rem; z-index: -1;
+  background: radial-gradient(closest-side, var(--orb-scrim) 55%, transparent);
+}
+
+/* ---------- notifications: the progress ---------- */
+.orb.is-live .orb-feed{
+  left: var(--x); right: var(--x-r); bottom: calc(var(--y) + env(safe-area-inset-bottom, 0px)); height: 41cqh;
+  display: flex; flex-direction: column; gap: .5rem; z-index: 2;
+}
+.orb-feed__head{ display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.orb.is-live .orb-feed__h{ font: 500 .78rem/1.2 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--orb-muted); }
+.orb-feed__count{ font: 500 .76rem/1.2 var(--font); color: var(--orb-accent); font-variant-numeric: tabular-nums; }
+.orb.is-live .orb-notes{ position: relative; flex: none; min-height: 0; margin: 0; padding: 0; transition: height .55s var(--ease); }
+.orb.is-live .orb-note{
+  position: absolute; top: 0; left: 0; right: 0; opacity: 0; transform-origin: 50% 100%;
+  transition: transform .75s cubic-bezier(.34, 1.36, .64, 1), opacity .45s var(--ease), border-color .4s var(--ease), visibility 0s;
+  will-change: transform;
+}
+.orb.is-live .orb-note.is-future{ visibility: hidden; transition: transform .3s var(--ease), opacity .25s var(--ease), visibility 0s linear .3s; }
+.orb.is-live .orb-note.is-newest{ border-color: var(--orb-accent-line); }
+.orb.is-live .orb-note.is-piled :is(.orb-note__text, .orb-note__icon, .orb-note__time){ opacity: 0; transition: opacity .3s; }
+.orb.is-live .orb-note__body{ display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.orb.is-live .orb-note--hero .orb-note__body{ -webkit-line-clamp: 4; }
+.orb-pile{ display: none; }
+.orb.is-live .orb-pile{ position: static; display: block; margin: 0; align-self: flex-end; font: 500 .74rem/1.2 var(--font); color: var(--orb-faint); opacity: 0; transition: opacity .3s; }
+.orb.is-live .orb-ui.has-pile .orb-pile{ opacity: 1; }
+
+.orb-rail{ display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.orb-rail__dots{ display: flex; gap: 5px; }
+.orb-rail__dot{
+  width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--orb-line); background: transparent;
+  transition: background-color .35s var(--ease), border-color .35s var(--ease), transform .35s var(--ease);
+}
+.orb-rail__dot.is-on{ background: var(--orb-accent); border-color: var(--orb-accent); }
+.orb-rail__dot.is-latest{ transform: scale(1.35); box-shadow: 0 0 0 3px color-mix(in oklch, var(--orb-accent) 25%, transparent); }
+.orb-rail__label{ font: 500 .76rem/1.2 var(--font); color: var(--orb-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.orb-rail__label b{ font-weight: 500; color: var(--orb-ink); }
+
+/* ---------- phase panel ---------- */
+.orb.is-live .orb-phase{
+  left: var(--x); right: var(--x-r); bottom: calc(41cqh + var(--y) + .9rem + env(safe-area-inset-bottom, 0px)); z-index: 2;
+}
+.orb.is-live .orb-phase__list{ display: grid; margin: 0; padding: 0; list-style: none; }
+.orb.is-live .orb-phase__item{
+  grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(6px);
+  transition: opacity .35s var(--ease), transform .45s var(--ease), visibility 0s linear .35s;
+}
+.orb.is-live .orb-phase__item.is-on{ opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+/* tall: one line (phase and title) */
+.orb.is-live .orb-phase__item{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; }
+.orb.is-live .orb-phase__title{ margin: 0; font-size: 1.05rem; }
+.orb.is-live .orb-phase__days, .orb.is-live .orb-phase__cols, .orb.is-live .orb-months{ display: none; }
+.orb.is-live .orb-phase{ transition: opacity .35s var(--ease); }
+.orb.is-live .orb-ui.has-hero .orb-phase{ opacity: 0; }
+.orb.is-live .orb-profile__banner{ height: 3.25rem; }
+.orb.is-live .orb-profile__avatar{ width: 3.1rem; margin-top: -1.55rem; }
+.orb.is-live .orb-profile__about{ font-size: .82rem; }
+.orb.is-live .orb-profile__about-after{ display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---------- finale ---------- */
+.orb.is-live .orb-finale{
+  inset: 0; z-index: 6; visibility: hidden;
+  display: flex; flex-direction: column; justify-content: center; gap: clamp(.8rem, 2.2cqh, 1.4rem);
+  padding: var(--y) var(--x-r) calc(var(--y) + env(safe-area-inset-bottom, 0px)) var(--x);
+}
+.orb.is-live .orb-ui.is-fin .orb-finale{ visibility: visible; }
+.orb.is-live .orb-finale > *{ position: relative; }
+.orb.is-live .orb-finale__head{ text-align: center; opacity: clamp(0, calc(var(--fin) / .3), 1); }
+.orb.is-live .orb-futures{ display: grid; gap: clamp(.6rem, 1.8cqh, 1rem); }
+.orb.is-live .orb-future--stopped{
+  opacity: clamp(0, calc((var(--fin) - .12) / .3), 1);
+  transform: translateX(calc((1 - clamp(0, calc((var(--fin) - .12) / .3), 1)) * -28px));
+}
+.orb.is-live .orb-future--kept{
+  opacity: clamp(0, calc((var(--fin) - .32) / .3), 1);
+  transform: translateX(calc((1 - clamp(0, calc((var(--fin) - .32) / .3), 1)) * 28px));
+}
+.orb.is-live .orb-finale__cta{
+  display: grid; justify-items: center; gap: .6rem; text-align: center;
+  opacity: clamp(0, calc((var(--fin) - .55) / .3), 1);
+}
+.orb.is-live .orb-ui.is-fin-ready .orb-cta{ pointer-events: auto; }
+.orb.is-live .orb-finale .orb-future{ -webkit-backdrop-filter: none; backdrop-filter: none; }
+.orb.is-live[data-tier="full"] .orb-future--kept{ background: var(--orb-glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+
+/* tall finale: compact cards */
+.orb.is-live .orb-future{ gap: .6rem; padding: .9rem 1rem; }
+.orb.is-live .orb-future__stats dd{ font-size: 1.4rem; }
+.orb.is-live .orb-future__rows{ font-size: .82rem; gap: .2rem; }
+.orb.is-live .orb-future--stopped .orb-future__rows{ display: none; }
+.orb.is-live .orb-finale__h{ font-size: clamp(1.6rem, 7cqw, 2.2rem); }
+.orb.is-live .orb-finale__h em{ display: inline; }
+
+/* short tall stages (small phones): tighter type */
+@container orb (max-height: 700px){
+  .orb.is-live .orb-day{ font-size: 2rem; }
+  .orb.is-live .orb-act{ margin-top: .35rem; }
+  .orb.is-live .orb-note{ padding: .65rem .75rem; }
+  .orb.is-live .orb-note__icon{ width: 1.8rem; }
+  .orb.is-live .orb-finale .orb-future__who{ display: none; }
+  .orb.is-live .orb-hero{ top: 35cqh; }
+  .orb.is-live .orb-profile__about{ display: none; }
+  .orb.is-live .orb-today{ margin-bottom: .5rem; font-size: 1.2rem; }
+}
+/* narrow tall stages: stats under the day, the tag hidden */
+@container orb (max-width: 560px){
+  .orb.is-live .orb-act__line{ font-size: 1rem; }
+  .orb.is-live .orb-ui::before{ height: 12rem; }
+}
+
+/* ---------- WIDE stage: landscape, ≥ 900px. Sphere at 38% / 52%; notifications in the right column ---------- */
+@container orb (min-width: 900px) and (min-aspect-ratio: 1 / 1){
+  .orb.is-live .orb-top{ display: flex; gap: .75rem clamp(1rem, 2.4cqw, 2.25rem); }
+  .orb.is-live .orb-when{ margin-right: auto; }
+  .orb.is-live .orb-chip{ display: flex; }
+  .orb.is-live .orb-stats{ gap: clamp(1rem, 2.4cqw, 2.25rem); }
+  .orb.is-live .orb-stats > div{ display: block; }
+  .orb.is-live .orb-stats dd{ margin: .25rem 0 0; min-width: 4.4ch; font-size: clamp(1.35rem, 2.3cqw, 1.9rem); }
+  .orb.is-live .orb-tag{ display: inline-block; }
+  .orb.is-live .orb-hero{ left: 38cqw; top: 47cqh; width: min(23rem, 32cqw); }
+  .orb.is-live .orb-ui.has-hero .orb-phase{ opacity: 1; }
+  .orb.is-live .orb-profile__banner{ height: 3.75rem; }
+  .orb.is-live .orb-dip{ left: 38cqw; top: 28cqh; width: min(32rem, 44cqw); }   /* above the sphere (52%) */
+
+  .orb.is-live .orb-feed{
+    left: auto; right: var(--x-r); width: clamp(300px, 29cqw, 400px);
+    top: calc(var(--y) + 7.25rem); bottom: var(--y); height: auto; gap: .65rem;
+  }
+  .orb.is-live .orb-feed__head{ padding-bottom: .1rem; }
+
+  .orb.is-live .orb-phase{
+    right: auto; bottom: var(--y); width: min(31rem, 40cqw);
+    padding: 1rem 1.15rem .85rem; border-radius: 16px;
+    background: var(--orb-glass-solid); border: 1px solid var(--orb-glass-line);
+    box-shadow: inset 0 1px 0 var(--orb-glass-hi), 0 12px 32px -14px var(--orb-shadow);
+  }
+  .orb.is-live[data-tier="full"] .orb-phase{ background: var(--orb-glass); -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35); }
+  .orb.is-live .orb-phase__item{ display: block; }
+  .orb.is-live .orb-phase__days{ display: inline; }
+  .orb.is-live .orb-phase__title{ margin: .25rem 0 .55rem; font-size: 1.3rem; }
+  .orb.is-live .orb-phase__cols{ display: grid; }
+  .orb.is-live .orb-phase__col li{ font-size: .82rem; }
+  .orb.is-live .orb-months{
+    display: flex; gap: .25rem; margin-top: .8rem; padding-top: .65rem; border-top: 1px solid var(--orb-line);
+  }
+
+  /* finale: the cards sit over the two spheres (ghost at 28%, gold at 72%) */
+  .orb.is-live .orb-finale{ display: block; padding: 0; }
+  .orb.is-live .orb-finale__head{ position: absolute; left: 0; right: 0; top: calc(var(--y) + 3cqh); }
+  .orb.is-live .orb-finale__h{ font-size: clamp(2rem, 3.4cqw, 3rem); }
+  .orb.is-live .orb-futures{ position: absolute; inset: 0; display: block; }
+  .orb.is-live .orb-future{
+    position: absolute; top: 54cqh; width: min(23rem, 34cqw); gap: .85rem; padding: 1.25rem 1.35rem;
+    translate: -50% -50%;
+  }
+  .orb.is-live .orb-future--stopped{ left: 28cqw; }
+  .orb.is-live .orb-future--kept{ left: 72cqw; }
+  .orb.is-live .orb-future--stopped .orb-future__rows{ display: grid; }
+  .orb.is-live .orb-future__stats dd{ font-size: 1.7rem; }
+  .orb.is-live .orb-finale__cta{ position: absolute; left: 0; right: 0; bottom: calc(var(--y) + 2cqh); }
+}
+.orb-month{
+  flex: 1; padding: .35rem .25rem; border: 0; border-radius: 6px; background: transparent; cursor: pointer;
+  font: 500 .74rem/1.2 var(--font); color: var(--orb-faint); pointer-events: auto;
+  transition: background-color .25s var(--ease), color .25s var(--ease);
+}
+.orb-month.is-past{ color: var(--orb-muted); }
+.orb-month.is-on{ color: var(--orb-ink); background: var(--orb-icon-bg); }
+.orb-month:hover{ color: var(--orb-ink); }
+@container orb (max-width: 1100px){ .orb-month__long{ display: none; } }
+
+/* short wide stages (laptops at 768px and less): the phase panel keeps only "What we do" */
+@container orb (min-width: 900px) and (min-aspect-ratio: 1 / 1) and (max-height: 760px){
+  .orb.is-live .orb-phase__cols{ grid-template-columns: 1fr; }
+  .orb.is-live .orb-phase__col:first-child{ display: none; }
+  .orb.is-live .orb-hero{ top: 45cqh; }
+}
+
+/* reduced motion never gets here (no .is-live), but keep the caret still just in case */
+@media (prefers-reduced-motion: reduce){ .orb-caret{ animation: none; } }
+
+/* very narrow plain page: one column of bullets per phase */
+@media (max-width: 480px){ .orb:not(.is-live) .orb-phase__cols{ grid-template-columns: 1fr; } }
+
+/* REMOVED (7 Nov 2026) with the dip's message (HIDDEN_SECTIONS.md). On tall stages its line took the middle during the
+   dip, so the one-line phase label stepped aside; now the label stays. To bring it back, restore:
+@container orb not ((min-width: 900px) and (min-aspect-ratio: 1/1)){
+  .orb.is-live .orb-ui[data-act="dip"] .orb-phase{ opacity: 0; }
+  .orb.is-live .orb-dip__text{ display: none; }   (keeps the line clear of the notifications below)
+}
+*/
+
+/* the headline, set like the home page's 180-days headline (living-profile.css .lp-h): regular serif, revealed
+   word by word on scroll, colour only (faint → full). On this section the ink is the section's own --orb-ink. */
+.orb-head > .orb-h{ max-width: 20ch; font: 400 clamp(2.2rem, 4.4vw, 3.6rem)/1.08 var(--serif); letter-spacing: -.03em; }
+.orb-h .hb-w > span{ font-weight: 400; color: color-mix(in oklch, var(--orb-ink) calc(14% + 86% * var(--w)), transparent); }
+.orb-h .hb-w::after{ font-weight: 400; }
+
+/* as its own page (#180-days, views/Days180.jsx): fills the screen and starts below the fixed nav */
+.view-180 .orb{ min-height: 100svh; padding-top: calc(var(--nav-bottom, 68px) + clamp(2.5rem, 7vh, 4.5rem)); }
+
+/* the ending's call button: the site's pale call pill, as wide as the two cards above it (7 Nov 2026) */
+.orb-finale__cta .btn.callbtn.orb-callwide{ width: min(100%, 62.5rem);   /* the span of the two cards above */  padding-block: 1.2rem; font-size: .8125rem; justify-content: center; }
+.orb-future__rows b{ font-weight: 600; }
+
+/* the example person's photo (lib/first180Story.js PERSON) in every avatar */
+.orb-avatar{ overflow: hidden; }
+.orb-avatar__img{ width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+/* the changing photo and banner (components/ProfileMedia.jsx) */
+.orb-avatar{ position: relative; }
+.orb-profile__banner{ position: relative; overflow: hidden; }
+.orb-profile__banner .pm-banner__t{ font-size: .95rem; }
+/* the top-bar chip carries the current banner behind it, dimmed so the name stays readable */
+.orb-chip{ position: relative; overflow: hidden; isolation: isolate; }
+.orb-chip > :not(.orb-chip__banner){ position: relative; z-index: 1; }
+.orb-chip__banner{ z-index: 0; }
+.orb-chip__banner .pm-banner__text{ display: none; }
+.orb-chip__banner::after{ content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(0 0 0 / .55), rgb(0 0 0 / .25)); }
+.orb-chip:has(.orb-chip__banner) .orb-chip__name{ color: #fff; }
+.orb-chip:has(.orb-chip__banner) .orb-chip__headline{ color: rgb(255 255 255 / .8); }
+/* the headline is replaced, not extended (as on the home page): the old one goes once typing starts */
+.orb-profile.is-typing .orb-profile__old{ display: none; }
+
+/* "Keep scrolling" (Overlay.jsx): wide stage only, centred in the top bar, where nothing else sits */
+.orb-more{ display: none; }
+@container orb (min-width: 900px) and (min-aspect-ratio: 1 / 1){
+  .orb.is-live .orb-more{
+    margin: .4rem auto 0; flex: none;
+    display: inline-flex; align-items: center; gap: .55rem; padding: .7rem 1.15rem .7rem 1.3rem; border-radius: 999px;
+    background: var(--orb-glass); border: 1px solid var(--orb-accent-line); color: var(--orb-ink);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    font: 700 .68rem/1 var(--font); letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+    transition: opacity .4s var(--ease), background-color .3s, border-color .3s, transform .3s var(--ease);
+  }
+  .orb.is-live .orb-more:hover, .orb.is-live .orb-more:focus-visible{
+    background: color-mix(in oklch, var(--orb-accent) 18%, var(--orb-glass)); border-color: var(--orb-accent);
+    transform: translateY(-2px);
+  }
+  .orb.is-live .orb-ui.is-fin .orb-more{ opacity: 0; pointer-events: none; }
+  /* the button takes the free space's centre, so the day keeps its place on the left */
+  .orb.is-live .orb-top:has(.orb-more) .orb-when{ margin-right: 0; }
+}
+.orb-more__arrow{ fill: none; stroke: var(--orb-accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes orb-more-bob{ 0%, 100%{ transform: translateY(-2px); } 50%{ transform: translateY(3px); } }
+html.motion .orb-more__arrow{ animation: orb-more-bob 1.6s ease-in-out infinite; }

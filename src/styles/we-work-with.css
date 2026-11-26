@@ -1,0 +1,186 @@
+/* ===== "We work with" (WeWorkWith.jsx). Prefix ww-. =====
+   A full screen, pinned while the section scrolls by (3.4 screens). JS sets --p (0 → 1, how far through),
+   --w per word (0 faint → 1 written) and --c (the circle round "Try us" being drawn). Every variable defaults
+   to 1, so without motion it is one plain screen with everything written. */
+.ww{
+  --p: 1;
+  position: relative;
+  background:
+    radial-gradient(70% 55% at 50% 112%, color-mix(in oklch, var(--gold) calc(8% + 22% * var(--p)), transparent), transparent 72%),
+    radial-gradient(45% 40% at 92% 6%, color-mix(in oklch, var(--accent-tint, var(--brand)) 14%, transparent), transparent 70%),
+    var(--bg);
+  color: var(--ink);
+}
+html.motion .ww{ height: 340vh; height: 340svh; }
+.ww-stage{ min-height: 100vh; min-height: 100svh; display: grid; align-items: center; padding-block: clamp(5rem, 10vh, 7rem); }
+html.motion .ww-stage{ position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+/* HIDDEN (8 Nov 2026), on request: the gold progress hairline along the bottom of the section.
+html.motion .ww-stage::after{
+  content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%;
+  background: linear-gradient(90deg, var(--gold-lo, var(--gold)), var(--gold-hi, var(--gold)));
+  transform: scaleX(var(--p)); transform-origin: left;
+}
+*/
+.ww-in{ display: grid; gap: clamp(1.25rem, 3vh, 2.25rem); container-type: inline-size; width: 100%; }   /* container: "Try us" sizes itself to this width (width: a size container has no width of its own) */
+
+.ww-h{
+  font: 300 italic clamp(1.4rem, 2.4vw, 2rem)/1.1 var(--serif); letter-spacing: -.02em;
+  color: var(--accent, var(--brand));
+}
+/* REPLACED (7 Nov 2026): the list was light display serif with a gold highlighter stroke under each finished audience.
+   Now each audience is its own light box that appears as you scroll past it, set in the #2 heading's font and ink.
+.ww-list{
+  margin: 0; max-width: 26ch;
+  font: 300 clamp(2.1rem, 5.4vw, 5rem)/1.1 var(--serif); letter-spacing: -.035em;
+  font-optical-sizing: none; font-variation-settings: "opsz" 72;
+  text-wrap: pretty;
+}
+(each word is written in: faint and a little low, then ink)
+.ww-w{
+  --w: 1;
+  display: inline; white-space: pre;
+  color: color-mix(in oklch, var(--brand) calc(12% + 88% * var(--w)), transparent);
+}
+html.motion .ww--live .ww-w{
+  display: inline-block;
+  transform: translateY(calc((1 - var(--w)) * .22em));
+  filter: blur(calc((1 - var(--w)) * 5px));
+}
+(a finished audience gets a gold highlighter stroke under it)
+.ww-who{
+  background-image: linear-gradient(color-mix(in oklch, var(--gold) 34%, transparent), color-mix(in oklch, var(--gold) 34%, transparent));
+  background-repeat: no-repeat; background-position: 0 86%; background-size: 100% .26em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.ww--live .ww-who{ background-size: 0% .26em; transition: background-size .7s var(--ease); }
+.ww--live .ww-who.is-done{ background-size: 100% .26em; }
+.ww-sep{ color: var(--muted); }
+.ww--live .ww-sep{ opacity: .15; transition: opacity .4s; }
+.ww--live .ww-who.is-done .ww-sep, .ww--live .ww-who.is-done + .ww-and{ opacity: 1; }
+*/
+.ww-list{
+  /* margin: 0; max-width: 62rem;   REPLACED 8 Nov 2026: the boxes now use the full width of the page */
+  margin: 0; max-width: none;
+  display: flex; flex-wrap: wrap; align-items: center; gap: .55em .5em;   /* was .4em .35em (8 Nov 2026: a little more space) */
+  /* font: 600 clamp(1.6rem, 3.6vw, 3rem)/1.12   REPLACED 8 Nov 2026: also capped by screen height so the longer list fits one screen */
+  font: 600 clamp(1.4rem, min(3.6vw, 4.4svh), 3rem)/1.12 var(--serif); letter-spacing: -.03em;   /* as the #2 heading ends up: Newsreader 600, ink */
+  font-optical-sizing: auto;
+}
+.ww-list > span{ display: contents; }
+/* each word is written in: faint and a little low, then ink */
+.ww-w{
+  --w: 1;
+  display: inline; white-space: pre;
+  color: color-mix(in oklch, var(--ink) calc(14% + 86% * var(--w)), transparent);
+}
+html.motion .ww--live .ww-w{
+  display: inline-block;
+  transform: translateY(calc((1 - var(--w)) * .22em));
+  filter: blur(calc((1 - var(--w)) * 5px));
+}
+/* each audience sits in a light box, which appears once all its words are in */
+.ww-who{
+  display: inline-block; max-width: 100%;
+  flex: 1 1 auto; text-align: center;   /* 8 Nov 2026: each row of boxes stretches to fill the width */
+  padding: .14em .42em .2em; border-radius: .28em;
+  background: color-mix(in oklch, var(--gold) 13%, var(--bg));
+  border: 1px solid color-mix(in oklch, var(--gold) 38%, transparent);
+  box-shadow: 0 10px 24px -18px color-mix(in oklch, var(--ink) 60%, transparent);
+}
+.ww--live .ww-who{
+  background-color: transparent; border-color: transparent; box-shadow: none; transform: scale(.97);
+  transition: background-color .5s var(--ease), border-color .5s var(--ease), box-shadow .5s var(--ease), transform .5s var(--ease);
+}
+.ww--live .ww-who.is-done{
+  background-color: color-mix(in oklch, var(--gold) 13%, var(--bg));
+  border-color: color-mix(in oklch, var(--gold) 38%, transparent);
+  box-shadow: 0 10px 24px -18px color-mix(in oklch, var(--ink) 60%, transparent);
+  transform: none;
+}
+/* the boxes do the separating, so the commas and full stop are kept for screen readers only; "and" stays */
+.ww-who .ww-sep{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ww-and{ font-weight: 400; font-style: italic; color: var(--muted); white-space: nowrap; }
+.ww--live .ww-and{ opacity: .15; transition: opacity .4s; }
+.ww--live .ww-who.is-done + .ww-and{ opacity: 1; }
+
+/* REPLACED (7 Nov 2026): "Try us" was a heading-sized word; now it runs the full width of the section.
+("Try us", circled in pen)
+.ww-try{
+  position: relative; justify-self: start; display: inline-grid; place-items: center;
+  margin: 0 0 clamp(.25rem, 1.5vh, 1rem) -.9em; padding: .35em .9em;   (at the top now; the negative left margin lines the words up with the heading)
+  font: 400 italic clamp(1.9rem, 3.8vw, 3.2rem)/1 var(--serif); letter-spacing: -.02em;
+  color: var(--brand); text-decoration: none;
+  opacity: calc(.15 + .85 * min(1, var(--c, 1) * 2.5));
+}
+.ww-try__ring{ position: absolute; inset: -14% -10%; width: 120%; height: 128%; overflow: visible; pointer-events: none; }
+*/
+/* "Try us", circled in pen, as wide as the section (height capped so the whole stage still fits one screen) */
+/* REPLACED (7 Nov 2026): the link spanned the whole section, so the ring was sized to the section and cut through
+   the "T" and the "y"; it now hugs the words and the ring sits well outside them. The fade-in became a colour fill.
+.ww-try{
+  position: relative; justify-self: stretch; display: grid; place-items: center;
+  margin: 0 0 clamp(.25rem, 1.5vh, 1rem); padding: .06em .1em .12em;
+  font: 400 italic min(38cqi, 30svh)/1 var(--serif); letter-spacing: -.03em; white-space: nowrap;
+  color: var(--brand); text-decoration: none;
+  opacity: calc(.15 + .85 * min(1, var(--c, 1) * 2.5));
+}
+.ww-try__ring{ position: absolute; inset: -6% -1%; width: 102%; height: 112%; overflow: visible; pointer-events: none; }
+*/
+.ww-try{
+  position: relative; justify-self: center; display: grid; place-items: center;
+  margin: clamp(.6rem, 4vh, 2.5rem) 0 clamp(.75rem, 3vh, 2.25rem); padding: .06em .1em .12em;   /* bottom was clamp(1rem, 5vh, 3rem) */
+  /* font: 400 italic min(30cqi, 30svh)/1   REPLACED 8 Nov 2026: slightly smaller */
+  /* font: 400 italic min(26cqi, 25svh)/1   REPLACED 8 Nov 2026: half the size */
+  font: 400 italic min(13cqi, 12.5svh)/1 var(--serif); letter-spacing: -.03em; white-space: nowrap;
+  color: var(--brand); text-decoration: none;
+}
+/* the words fill with colour from left to right as the section scrolls (--c, the same 0 to 1 that draws the ring);
+   before that they show as a faint tint. currentColor keeps the hover colour working. */
+.ww-try__t{
+  display: inline-block; padding: .08em .14em .14em; margin: -.08em -.14em -.14em;
+  background: linear-gradient(100deg,
+    currentColor calc(var(--c, 1) * 125% - 25%),
+    color-mix(in oklab, currentColor 14%, transparent) calc(var(--c, 1) * 125%));
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;   /* not color: transparent, or currentColor above would be transparent too */
+}
+/* the pen ring goes all the way round the words, clear of the T's bar and the y's tail */
+.ww-try__ring{ position: absolute; left: -13%; top: -24%; width: 126%; height: 150%; overflow: visible; pointer-events: none; }
+.ww-try__ring path{
+  /* REPLACED (7 Nov 2026): with vector-effect: non-scaling-stroke Chrome measured the dash wrongly and left the last
+     quarter of the ring undrawn. The ring now scales with the words (its box keeps their shape), so the width is in
+     viewBox units: about 3px on desktop.
+  fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; */
+  fill: none; stroke: var(--gold); stroke-width: 1.9; stroke-linecap: round;   /* was .95 at twice the size (8 Nov 2026) */
+  stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--c, 1));
+}
+.ww-try:hover{ color: var(--accent-dark, var(--brand)); }
+/* .ww-try:hover .ww-try__ring path{ stroke: var(--gold-lo, var(--gold)); stroke-width: 4; }   REPLACED, same reason */
+.ww-try:hover .ww-try__ring path{ stroke: var(--gold-lo, var(--gold)); stroke-width: 2.6; }
+@media (max-width: 640px){ .ww-try__ring path{ stroke-width: 4; } .ww-try:hover .ww-try__ring path{ stroke-width: 5.2; } }
+.ww-try:focus-visible{ outline-offset: 6px; }
+
+@media (max-width: 640px){
+  /* .ww-list{ font-size: clamp(1.75rem, 8.4vw, 2.4rem); line-height: 1.14; }   REPLACED 7 Nov 2026 for the boxes */
+  .ww-list{ font-size: clamp(1.25rem, 6vw, 1.6rem); }
+}
+
+/* REPLACED 11 Nov 2026 (same day), on request: phones do not animate this section at all.
+   Was: the same reveal over a shorter scroll:
+@media (max-width: 699px){ html.motion .ww{ height: 235vh; height: 235svh; } }
+*/
+/* Phones (11 Nov 2026): no pinned scroll and no reveal. The section is one normal block with every box already
+   shown and "Try us" already circled (WeWorkWith.jsx skips its scroll animation at this width). */
+@media (max-width: 699px){
+  html.motion .ww{ height: auto; }
+  html.motion .ww-stage, .ww-stage{ position: static; height: auto; min-height: 0; overflow: visible; padding-block: clamp(3rem, 8vh, 4.5rem); }
+}
+
+/* 16 Nov 2026, on request: no word-by-word animation on wider screens either. The section is no longer pinned for
+   3.4 screens; it is one normal full-screen block with every box shown (the 340svh pin above is overridden, not
+   deleted). Only the pen circle round "Try us" is still drawn as it scrolls into view. Phones keep the rule above. */
+@media (min-width: 700px){
+  html.motion .ww{ height: auto; }
+  html.motion .ww-stage{ position: static; height: auto; overflow: visible; }
+  html.motion .ww-stage::after{ display: none; }   /* the scroll-progress line only made sense while pinned */
+}

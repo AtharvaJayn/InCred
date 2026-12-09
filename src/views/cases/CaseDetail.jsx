@@ -363,12 +363,14 @@ function ImagePlaceholder({
         </span>
       </div>
 
-      {/* Uncropped 16:10 Horizontal Image Frame */}
+        {/* Uncropped Image Frame — #F6F8FA blends seamlessly with LinkedIn screenshots */}
       <div
-        className={`relative grid aspect-[16/10] w-full place-items-center overflow-hidden border-b border-[var(--accent-deep)]/10 ${
-          isAnalytics
-            ? "bg-gradient-to-br from-[var(--accent-soft)] via-[var(--accent-soft)] to-[var(--accent-tint)]"
-            : "bg-gradient-to-br from-[var(--accent-soft)] via-[var(--accent-soft)] to-[var(--accent-soft)]"
+        className={`relative h-[300px] w-full shrink-0 overflow-hidden border-b border-[var(--accent-deep)]/10 sm:h-[340px] md:h-[360px] ${
+          image
+            ? "bg-[#F6F8FA]"
+            : isAnalytics
+              ? "bg-gradient-to-br from-[var(--accent-soft)] via-[var(--accent-soft)] to-[var(--accent-tint)]"
+              : "bg-gradient-to-br from-[var(--accent-soft)] via-[var(--accent-soft)] to-[var(--accent-soft)]"
         }`}
       >
         {image ? (
@@ -376,10 +378,10 @@ function ImagePlaceholder({
             src={image}
             alt={title}
             loading="lazy"
-            className="h-full w-full object-contain"
+            className="absolute inset-0 h-full w-full object-contain"
           />
         ) : (
-          <>
+          <div className="relative grid h-full w-full place-items-center">
             {isAnalytics ? (
               <div className="pointer-events-none absolute inset-x-8 bottom-4 flex items-end justify-center gap-2 opacity-35 transition-opacity duration-300 group-hover:opacity-70">
                 {[30, 44, 38, 60, 52, 74, 68, 82].map((h, idx) => (
@@ -416,10 +418,9 @@ function ImagePlaceholder({
                   : "Approved LinkedIn post screenshot."}
               </p>
             </div>
-          </>
+          </div>
         )}
       </div>
-
       {/* Card Title & Two-Line Max Description */}
       <div className="flex flex-1 items-start justify-between gap-3 p-4">
         <div className="min-w-0">

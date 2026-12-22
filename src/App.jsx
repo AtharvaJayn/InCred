@@ -8,11 +8,11 @@ import Audit from './views/Audit';
 import About from './views/About';
 import FaqPage from './views/FaqPage';
 import useReveal from './hooks/useReveal';
+import useLenis from './hooks/useLenis';
 import { onLayout } from './lib/motion';
 
 const Days180 = lazy(() => import('./views/Days180'));
 
-// Six views, bare hash tokens: #home, #case-study, #audit, #about, #180-days, and #faq.
 const VIEWS = ['home', 'case-study', 'audit', 'about', '180-days', 'faq'];
 const LANDING = 'home';
 
@@ -56,6 +56,7 @@ export default function App() {
   const heroIO = useRef(null);
 
   useReveal();
+  const lenisRef = useLenis();
 
   useLayoutEffect(() => {
     document.body.dataset.view = route.view;
@@ -94,12 +95,25 @@ export default function App() {
     document.body.dataset.view = route.view;
     if (route.initial) return;
     setMenuOpen(false);
+
+    const lenis = lenisRef.current;
     const target = route.targetId && document.getElementById(route.targetId);
-    if (target) target.scrollIntoView();
-    else if (route.changed || route.isViewToken) window.scrollTo(0, 0);
+
+    if (lenis) {
+      lenis.resize();
+      if (target) {
+        lenis.scrollTo(target, { immediate: route.changed });
+      } else if (route.changed || route.isViewToken) {
+        lenis.scrollTo(0, { immediate: true });
+      }
+    } else {
+      if (target) target.scrollIntoView();
+      else if (route.changed || route.isViewToken) window.scrollTo(0, 0);
+    }
+
     if (route.changed || !heroIO.current) watchHero();
     document.dispatchEvent(new CustomEvent('viewchange', { detail: { view: route.view } }));
-  }, [route, watchHero]);
+  }, [route, watchHero, lenisRef]);
 
   const view = route.view;
   return (

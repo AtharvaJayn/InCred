@@ -10,85 +10,53 @@ function createRng(seed) {
   };
 }
 
-// Uniform-stroke typographic "in" letterform hit test
+// Heavy, bold typographic "in" letterform hit test (stroke width = 0.36)
 function isInsideInMark(x, y) {
-  const dotDx = x + 0.68;
-  const dotDy = y - 0.64;
-  if (dotDx * dotDx + dotDy * dotDy <= 0.165 * 0.165) return true;
+  // Bold circular dot of "i"
+  const dotDx = x + 0.74;
+  const dotDy = y - 0.69;
+  if (dotDx * dotDx + dotDy * dotDy <= 0.205 * 0.205) return true;
 
-  if (x >= -0.82 && x <= -0.54 && y >= -0.82 && y <= 0.31) return true;
-  if (x >= -0.21 && x <= 0.07 && y >= -0.82 && y <= 0.31) return true;
+  // Bold vertical stem of "i"
+  if (x >= -0.92 && x <= -0.56 && y >= -0.86 && y <= 0.32) return true;
 
-  if (y >= -0.16) {
+  // Bold left vertical stem of "n"
+  if (x >= -0.3 && x <= 0.06 && y >= -0.86 && y <= 0.32) return true;
+
+  // Smooth bold upper arch of "n" (outer r = 0.61, inner r = 0.25 -> stroke = 0.36)
+  if (y >= -0.25) {
     const adx = x - 0.31;
-    const ady = y + 0.16;
+    const ady = y + 0.25;
     const r = Math.hypot(adx, ady);
-    if (r >= 0.24 && r <= 0.52) return true;
+    if (r >= 0.25 && r <= 0.61) return true;
   }
 
-  if (x >= 0.55 && x <= 0.83 && y >= -0.82 && y <= -0.16) return true;
+  // Bold right leg of "n"
+  if (x >= 0.56 && x <= 0.92 && y >= -0.86 && y <= -0.25) return true;
+
   return false;
 }
 
-function sampleRoundedSquarePerimeter(u, halfSize, cornerRadius) {
-  const straight = 2 * (halfSize - cornerRadius);
-  const arc = Math.PI * 0.5 * cornerRadius;
-  const sideTotal = straight + arc;
-  const total = sideTotal * 4;
+// Exact signed-distance field for a rounded square -> uniform thick border around all 4 corners
+function sdRoundedBox(x, y, halfSize, radius) {
+  const qx = Math.abs(x) - (halfSize - radius);
+  const qy = Math.abs(y) - (halfSize - radius);
+  const outside = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));
+  const inside = Math.min(Math.max(qx, qy), 0);
+  return outside + inside - radius;
+}
 
-  const d = (((u % 1) + 1) % 1) * total;
-  const edgeIdx = Math.floor(d / sideTotal);
-  const local = d - edgeIdx * sideTotal;
-
-  const inner = halfSize - cornerRadius;
-  let x = 0;
-  let y = 0;
-
-  if (local <= straight) {
-    const t = local / straight;
-    if (edgeIdx === 0) {
-      x = -inner + t * straight;
-      y = halfSize;
-    } else if (edgeIdx === 1) {
-      x = halfSize;
-      y = inner - t * straight;
-    } else if (edgeIdx === 2) {
-      x = inner - t * straight;
-      y = -halfSize;
-    } else {
-      x = -halfSize;
-      y = -inner + t * straight;
-    }
-  } else {
-    const a = (local - straight) / cornerRadius;
-    if (edgeIdx === 0) {
-      const ang = Math.PI * 0.5 - a;
-      x = inner + Math.cos(ang) * cornerRadius;
-      y = inner + Math.sin(ang) * cornerRadius;
-    } else if (edgeIdx === 1) {
-      const ang = -a;
-      x = inner + Math.cos(ang) * cornerRadius;
-      y = -inner + Math.sin(ang) * cornerRadius;
-    } else if (edgeIdx === 2) {
-      const ang = -Math.PI * 0.5 - a;
-      x = -inner + Math.cos(ang) * cornerRadius;
-      y = -inner + Math.sin(ang) * cornerRadius;
-    } else {
-      const ang = Math.PI - a;
-      x = -inner + Math.cos(ang) * cornerRadius;
-      y = inner + Math.sin(ang) * cornerRadius;
-    }
-  }
-
-  return { x, y };
+function isInsideBorderFrame(x, y, outerHalf, cornerRadius, thickness) {
+  const d = sdRoundedBox(x, y, outerHalf, cornerRadius);
+  return d <= 0 && d >= -thickness;
 }
 
 function buildMonogramParticles(isMobile) {
   const rng = createRng(20261222);
 
-  const letterCount = isMobile ? 820 : 1520;
-  const rimCount = isMobile ? 400 : 760;
-  const ambientCount = isMobile ? 110 : 260;
+  const letterCount = isMobile ? 1150 : 2100;
+  const rimCount = isMobile ? 680 : 1200;
+  const ambientCount = isMobile ? 90 : 200;
   const total = letterCount + rimCount + ambientCount;
 
   const startPositions = new Float32Array(total * 3);
@@ -99,7 +67,6 @@ function buildMonogramParticles(isMobile) {
   const swirls = new Float32Array(total);
   const roles = new Float32Array(total);
 
-  // Tighter scatter on narrow mobile viewports so particles converge gracefully inside the frame
   const spreadScale = isMobile ? 0.68 : 1.0;
   const xAspect = isMobile ? 0.88 : 1.22;
 
@@ -122,44 +89,45 @@ function buildMonogramParticles(isMobile) {
 
     sizes[idx] = size;
     seeds[idx] = rng();
-    // Compact delay window (0.0 -> 0.14) so sculpting begins immediately and flows continuously
-    const radialNorm = Math.min(1, Math.hypot(tx, ty) / 1.9);
+    const radialNorm = Math.min(1, Math.hypot(tx, ty) / 1.95);
     delays[idx] = Math.min(0.14, radialNorm * 0.06 + rng() * 0.06 + delayBias);
     swirls[idx] = (rng() < 0.5 ? -1 : 1) * (0.42 + rng() * 0.72);
     roles[idx] = role;
     idx++;
   };
 
-  // 1. Dense luminous gold "in" letterform particles
+  // 1. Dense, bold luminous gold "in" letterform particles
   let placedLetters = 0;
   let guard = 0;
   while (placedLetters < letterCount && guard < letterCount * 35) {
     guard++;
-    const x = -0.9 + rng() * 1.8;
-    const y = -0.9 + rng() * 1.8;
+    const x = -0.96 + rng() * 1.92;
+    const y = -0.9 + rng() * 1.84;
     if (!isInsideInMark(x, y)) continue;
-    const z = (rng() - 0.5) * 0.16 + 0.05;
-    const size = (isMobile ? 1.22 : 1.35) + Math.pow(rng(), 2.0) * 1.5;
+    const z = (rng() - 0.5) * 0.16 + 0.06;
+    const size = (isMobile ? 1.48 : 1.6) + Math.pow(rng(), 2.0) * 1.55;
     pushParticle(x, y, z, size, 1.0, 1.45, 3.6, 0.0);
     placedLetters++;
   }
 
-  // 2. Complete rounded-square LinkedIn emblem frame (all 4 corners smooth & intact)
-  const frameHalf = 1.42;
-  const cornerR = 0.28;
-  for (let i = 0; i < rimCount; i++) {
-    const u = (i + rng()) / rimCount;
-    const pt = sampleRoundedSquarePerimeter(u, frameHalf, cornerR);
-    const jitter = (rng() - 0.5) * 0.048;
-    const len = Math.max(0.001, Math.hypot(pt.x, pt.y));
-    const x = pt.x + (pt.x / len) * jitter;
-    const y = pt.y + (pt.y / len) * jitter;
-    const z = (rng() - 0.5) * 0.12 - 0.03;
-    const size = (isMobile ? 1.05 : 1.15) + Math.pow(rng(), 2.2) * 1.25;
-    pushParticle(x, y, z, size, 0.68, 1.6, 3.9, 0.02);
+  // 2. Thick uniform rounded-square border frame (0.16 thick across all edges & corners)
+  const outerHalf = 1.48;
+  const cornerR = 0.34;
+  const borderThickness = 0.16;
+  let placedRim = 0;
+  let rimGuard = 0;
+  while (placedRim < rimCount && rimGuard < rimCount * 40) {
+    rimGuard++;
+    const x = -outerHalf + rng() * (outerHalf * 2);
+    const y = -outerHalf + rng() * (outerHalf * 2);
+    if (!isInsideBorderFrame(x, y, outerHalf, cornerR, borderThickness)) continue;
+    const z = (rng() - 0.5) * 0.12 - 0.02;
+    const size = (isMobile ? 1.32 : 1.42) + Math.pow(rng(), 2.0) * 1.35;
+    pushParticle(x, y, z, size, 0.9, 1.6, 3.9, 0.02);
+    placedRim++;
   }
 
-  // 3. Subtle interior depth motes (kept light so they never create a noisy cloud)
+  // 3. Subtle interior/exterior depth motes
   for (let i = 0; i < ambientCount; i++) {
     const isHalo = i % 3 === 0;
     let x;
@@ -167,7 +135,7 @@ function buildMonogramParticles(isMobile) {
     let z;
     if (isHalo) {
       const ang = rng() * Math.PI * 2;
-      const r = 1.52 + rng() * 0.42;
+      const r = 1.58 + rng() * 0.4;
       x = Math.cos(ang) * r;
       y = Math.sin(ang) * r;
       z = (rng() - 0.5) * 0.5;
@@ -176,7 +144,7 @@ function buildMonogramParticles(isMobile) {
       y = (rng() - 0.5) * 2.45;
       z = -0.14 + (rng() - 0.5) * 0.14;
     }
-    const size = 0.8 + rng() * 0.95;
+    const size = 0.8 + rng() * 0.9;
     pushParticle(x, y, z, size, 0.22, 1.7, 4.0, 0.04);
   }
 
@@ -215,7 +183,6 @@ const VERTEX_SHADER = `
 
   void main() {
     float localT = clamp((uProgress - aDelay) / max(0.01, 1.0 - aDelay), 0.0, 1.0);
-    // Balanced continuous convergence across the entire scroll range (no late snap)
     float smoothT = localT * localT * (3.0 - 2.0 * localT);
     float easeOutT = 1.0 - pow(1.0 - localT, 2.35);
     float eased = mix(smoothT, easeOutT, 0.55);
@@ -223,14 +190,14 @@ const VERTEX_SHADER = `
 
     vec3 pos = mix(aStart, position, eased);
 
-    // Graceful spiral swirl as particles converge into the "in" mark
+    // Graceful spiral swirl as particles converge into the bold "in" emblem
     float swirlAngle = aSwirl * chaos * sin(localT * 3.14159265);
     float c = cos(swirlAngle);
     float s = sin(swirlAngle);
     pos.xy = mat2(c, -s, s, c) * pos.xy;
 
     // Gentle orbital float when scattered -> quiet living shimmer when assembled
-    float driftAmp = mix(0.012, 0.14, chaos);
+    float driftAmp = mix(0.01, 0.14, chaos);
     pos.x += sin(uTime * (0.45 + aSeed * 0.55) + aSeed * 25.0) * driftAmp;
     pos.y += cos(uTime * (0.38 + aSeed * 0.5) + aSeed * 19.0) * driftAmp;
     pos.z += sin(uTime * (0.32 + aSeed * 0.4) + aSeed * 31.0) * driftAmp * 0.75;
@@ -246,19 +213,20 @@ const VERTEX_SHADER = `
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPosition;
 
-    // Softly feather top & bottom edges of the canvas -> eliminates any visible horizontal density cliff
+    // Soft vertical edge feathering eliminates any visible particle density cliff
     float ndcY = gl_Position.y / max(0.001, gl_Position.w);
     float topFade = smoothstep(0.98, 0.42, ndcY);
     float bottomFade = smoothstep(-0.98, -0.56, ndcY);
     vEdgeMask = topFade * bottomFade * uEntryFade;
 
     float depth = max(1.6, -mvPosition.z);
-    float lockedScale = mix(0.92, 0.96, eased);
-    gl_PointSize = aSize * uPixelRatio * (13.2 / depth) * lockedScale * (1.0 + cursorForce * 0.48);
+    // Slightly swell particles as they lock in for a richer, bolder monolith
+    float lockedScale = mix(0.92, 1.06, eased);
+    gl_PointSize = aSize * uPixelRatio * (14.8 / depth) * lockedScale * (1.0 + cursorForce * 0.45);
 
     vRole = aRole;
     vHighlight = cursorForce;
-    vTwinkle = 0.74 + 0.26 * sin(uTime * (1.4 + aSeed * 2.4) + aSeed * 43.0);
+    vTwinkle = 0.78 + 0.22 * sin(uTime * (1.4 + aSeed * 2.4) + aSeed * 43.0);
     vLocked = eased;
   }
 `;
@@ -278,23 +246,21 @@ const FRAGMENT_SHADER = `
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
 
-    float core = smoothstep(0.24, 0.0, d);
-    float halo = smoothstep(0.5, 0.05, d);
+    float core = smoothstep(0.28, 0.0, d);
+    float halo = smoothstep(0.5, 0.04, d);
 
-    vec3 bronze    = vec3(0.68, 0.46, 0.11); // #ad751c
-    vec3 warmGold  = vec3(0.89, 0.65, 0.21); // #e3a535
-    vec3 champagne = vec3(0.99, 0.91, 0.74); // #fde8bd
+    vec3 bronze    = vec3(0.72, 0.49, 0.12); // #b87d1f
+    vec3 warmGold  = vec3(0.91, 0.67, 0.22); // #e8ab38
+    vec3 champagne = vec3(1.0, 0.93, 0.77);  // #ffedc4
 
-    vec3 baseCol = mix(bronze, warmGold, smoothstep(0.2, 0.95, vRole));
-    float sparkle = clamp(core * (0.55 + 0.35 * vRole) + vHighlight * 0.78, 0.0, 1.0);
+    vec3 baseCol = mix(bronze, warmGold, smoothstep(0.2, 0.9, vRole));
+    float sparkle = clamp(core * (0.58 + 0.34 * vRole) + vHighlight * 0.75, 0.0, 1.0);
     vec3 finalCol = mix(baseCol, champagne, sparkle);
 
-    // Stay understated & airy while scattered so density matches ambient site particles;
-    // brighten steadily into a crisp golden emblem as particles lock in.
-    float roleOpacity = mix(0.24, 0.96, vRole);
-    float stateBoost = mix(0.34, 1.0, vLocked);
-    float alpha = (halo * 0.42 + core * 0.58) * roleOpacity * stateBoost * vTwinkle * vEdgeMask;
-    alpha = clamp(alpha + vHighlight * 0.32 * halo * vEdgeMask, 0.0, 0.96);
+    float roleOpacity = mix(0.22, 0.98, vRole);
+    float stateBoost = mix(0.32, 1.0, vLocked);
+    float alpha = (halo * 0.44 + core * 0.62) * roleOpacity * stateBoost * vTwinkle * vEdgeMask;
+    alpha = clamp(alpha + vHighlight * 0.3 * halo * vEdgeMask, 0.0, 0.98);
 
     gl_FragColor = vec4(finalCol, alpha);
   }
@@ -312,20 +278,19 @@ function StaticMonogramFallback() {
           </linearGradient>
         </defs>
         <rect
-          x="26"
-          y="26"
-          width="228"
-          height="228"
-          rx="32"
-          fill="rgba(227, 165, 53, 0.04)"
+          x="22"
+          y="22"
+          width="236"
+          height="236"
+          rx="36"
+          fill="rgba(227, 165, 53, 0.05)"
           stroke="url(#mono-gold-grad)"
-          strokeWidth="1.5"
-          strokeDasharray="3 4"
+          strokeWidth="14"
         />
-        <circle cx="88" cy="88" r="14" fill="url(#mono-gold-grad)" />
-        <rect x="74" y="116" width="28" height="90" rx="3" fill="url(#mono-gold-grad)" />
+        <circle cx="84" cy="84" r="17" fill="url(#mono-gold-grad)" />
+        <rect x="68" y="114" width="32" height="96" rx="4" fill="url(#mono-gold-grad)" />
         <path
-          d="M124 116H152V131C159 120 171 113 187 113C213 113 226 130 226 159V206H198V163C198 147 190 138 176 138C160 138 152 148 152 164V206H124V116Z"
+          d="M118 114H150V130C158 118 171 110 189 110C218 110 232 128 232 160V210H200V164C200 148 192 138 176 138C159 138 150 148 150 165V210H118V114Z"
           fill="url(#mono-gold-grad)"
         />
       </svg>
@@ -457,7 +422,7 @@ export default function LinkedInMonogram3D() {
         (Math.min(anchorRect.width, anchorRect.height) / hostRect.height) *
         visibleH *
         sizeFill;
-      fitScale = Math.max(0.55, Math.min(1.14, targetWorldSize / 2.86));
+      fitScale = Math.max(0.55, Math.min(1.14, targetWorldSize / 2.98));
       particleCloud.scale.setScalar(fitScale);
     };
 
@@ -467,13 +432,11 @@ export default function LinkedInMonogram3D() {
       const isNarrow = window.innerWidth <= 900;
       const scrollable = Math.max(1, rect.height - vh);
 
-      // Start sculpting early as the section enters the viewport, and lock cleanly before unpinning
       const startTop = isNarrow ? vh * 0.54 : vh * 0.36;
       const endTop = -(scrollable * 0.82);
       const raw = (startTop - rect.top) / Math.max(1, startTop - endTop);
       targetProgress = Math.max(0, Math.min(1, raw));
 
-      // Smooth fade-in on entry & fade-out on exit so particle density blends seamlessly with PostMarquee
       const enterT = Math.max(0, Math.min(1, (vh * 0.78 - rect.top) / (vh * 0.58)));
       const exitT = Math.max(0, Math.min(1, (rect.bottom - vh * 0.14) / (vh * 0.42)));
       targetEntryFade = enterT * exitT;
@@ -495,12 +458,10 @@ export default function LinkedInMonogram3D() {
       uniforms.uProgress.value = smoothProgress;
       uniforms.uEntryFade.value = smoothEntryFade;
 
-      // Update hairline gold progress bar without triggering React re-renders
       if (progressFillRef.current) {
         progressFillRef.current.style.transform = `scaleX(${Math.max(0.04, smoothProgress).toFixed(4)})`;
       }
 
-      // Bloom the warm ambient halo behind the "in" ONLY as the sculpture coalesces (zero blob below PostMarquee)
       if (haloRef.current) {
         const haloAlpha = Math.max(0, (smoothProgress - 0.35) / 0.65) * smoothEntryFade;
         haloRef.current.style.opacity = haloAlpha.toFixed(3);
@@ -656,11 +617,11 @@ export default function LinkedInMonogram3D() {
                   We turn scattered expertise into a <em>signal.</em>
                 </h2>
                 <p className="mono-lead">
-                    Every regulatory shift, transaction lesson, and hard-won perspective — structured into a crisp, unmistakably senior presence in just 30 minutes/ week.
+                  Every regulatory shift, transaction lesson, and hard-won perspective — structured into a crisp, unmistakably senior presence in just 30 minutes/ week.
                 </p>
                 <div className="mono-cta">
                   <CallButton className="callbtn--gold mono-cta__btn" booking>
-                    Book your free call
+                    Book your free strategy call
                   </CallButton>
                 </div>
               </div>

@@ -1,20 +1,21 @@
 import { memo, useEffect, useRef } from "react";
 import F from "../../lib/first180Data";
 import { enabled, whileVisible, onLayout } from "../../lib/motion";
-import /* useWordReveal, */ { RevealWords } from "../../hooks/useWordReveal";
+import { RevealWords } from "../../hooks/useWordReveal";
 import CallButton from "../../components/CallButton";
-import { PERSON, PHOTOS, BANNERS, mediaAt, OLD_HEADLINE, NEW_HEADLINE, TIER, STAGES, NOTES } from "../../lib/first180Story";
+import {
+  PERSON,
+  PHOTOS,
+  BANNERS,
+  mediaAt,
+  OLD_HEADLINE,
+  NEW_HEADLINE,
+  TIER,
+  STAGES,
+  NOTES,
+} from "../../lib/first180Story";
 import { PhotoStack, BannerStack } from "../../components/ProfileMedia";
 
-// The first 180 days: "the living profile" (replaces SixMonths.jsx, kept as a backup: see HIDDEN_SECTIONS.md).
-// One example LinkedIn profile fills in as you scroll through 180 days: the headline types itself, the banner
-// and About arrive, posts and featured items appear, and glass notifications stack up beside it the way they
-// would on a phone. A short story column says what is happening at each stage and what we are doing.
-// The stage pins (CSS sticky) and scroll turns into days. Without motion, or on screens too short to pin, the
-// section is a plain page showing the finished profile, the latest notifications and all nine stages.
-// Every figure is illustrative; followers and impressions come from lib/first180Data.js.
-
-// The stages, notifications and headlines are shared with the 180-days page (lib/first180Story.js).
 const stageEnd = (i) => (i + 1 < STAGES.length ? STAGES[i + 1].day : 180);
 
 // On the profile card. Newest two of each show.
@@ -50,21 +51,26 @@ const ICONS = {
   heart: "M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z",
 };
 const Icon = ({ n }) => (
-  <svg className="lp-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={ICONS[n]} /></svg>
+  <svg className="lp-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d={ICONS[n]} />
+  </svg>
 );
 
-// Scroll share per stage, plus a hold at day 180 before the stage lets go.
+// Scroll share per stage, plus a brief hold at day 180 before the stage lets go.
 const WEIGHTS = [0.6, 1.2, 1, 1.2, 1, 1.1, 1.2, 1.1, 1];
 const HOLD = 0.45;
 const TOTAL = WEIGHTS.reduce((a, b) => a + b, 0) + HOLD;
-// Must match the media query that turns the scene on in living-profile.css.
-const LIVE = "(min-height: 560px) and (min-width: 700px), (min-height: 720px)";
+
+// Must match the @media query in living-profile.css — enables interactive scene on all phones >= 500px tall.
+const LIVE = "(min-height: 500px)";
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 function dayAt(p) {
   let x = p * TOTAL;
   for (let i = 0; i < STAGES.length; i++) {
-    if (x <= WEIGHTS[i]) return STAGES[i].day + (stageEnd(i) - STAGES[i].day) * (x / WEIGHTS[i]);
+    if (x <= WEIGHTS[i]) {
+      return STAGES[i].day + (stageEnd(i) - STAGES[i].day) * (x / WEIGHTS[i]);
+    }
     x -= WEIGHTS[i];
   }
   return 180;
@@ -72,101 +78,167 @@ function dayAt(p) {
 function progressAt(day) {
   let acc = 0;
   for (let i = 0; i < STAGES.length; i++) {
-    const a = STAGES[i].day, b = stageEnd(i);
-    if (day < b || i === STAGES.length - 1) return (acc + WEIGHTS[i] * clamp01((day - a) / (b - a))) / TOTAL;
+    const a = STAGES[i].day;
+    const b = stageEnd(i);
+    if (day < b || i === STAGES.length - 1) {
+      return (acc + WEIGHTS[i] * clamp01((day - a) / (b - a))) / TOTAL;
+    }
     acc += WEIGHTS[i];
   }
   return 1;
 }
 const stageAt = (day) => {
   let s = 0;
-  STAGES.forEach((st, i) => { if (day >= st.day) s = i; });
+  STAGES.forEach((st, i) => {
+    if (day >= st.day) s = i;
+  });
   return s;
 };
-// the newest `n` items whose day has come, as a set of indexes
-const newest = (list, day, n) => new Set(list.map((it, i) => [it.d, i]).filter(([d]) => day >= d).slice(-n).map(([, i]) => i));
+const newest = (list, day, n) =>
+  new Set(
+    list
+      .map((it, i) => [it.d, i])
+      .filter(([d]) => day >= d)
+      .slice(-n)
+      .map(([, i]) => i)
+  );
 
 function LivingProfile() {
   const ref = useRef(null);
-  const headWrapRef = useRef(null), headRef = useRef(null);
-  // REMOVED 16 Nov 2026, on request (no scroll animation on the #2–#10 headings): useWordReveal(headWrapRef, headRef);
+  const headWrapRef = useRef(null);
+  const headRef = useRef(null);
 
   useEffect(() => {
     const sec = ref.current;
     if (!sec) return undefined;
     const q = (s) => sec.querySelector(s);
     const qa = (s) => Array.from(sec.querySelectorAll(s));
-    const track = q(".lp-track"), pin = q(".lp-pin"), card = q(".lp-card");
-    // the photo and the banner change along the timeline (lib/first180Story.js PHOTOS, BANNERS)
-    const photoStack = card.querySelector(".pm-photos"), bannerStack = card.querySelector(".pm-banners");
-    const stages = qa(".lp-stage"), months = qa(".lp-ax"), notes = qa(".lp-note");
-    const feats = qa(".lp-feat li"), posts = qa(".lp-act li");
+    const track = q(".lp-track");
+    const pin = q(".lp-pin");
+    const card = q(".lp-card");
+    const photoStack = card.querySelector(".pm-photos");
+    const bannerStack = card.querySelector(".pm-banners");
+    const stages = qa(".lp-stage");
+    const months = qa(".lp-ax");
+    const notes = qa(".lp-note");
+    const feats = qa(".lp-feat li");
+    const posts = qa(".lp-act li");
     const out = (k) => q(`[data-out="${k}"]`);
     const o = {
-      day: out("day"), head: out("headline"), followers: out("followers"), imp: out("impressions"),
-      members: out("members"), inbox: out("inbox"), announce: out("announce"),
+      day: out("day"),
+      head: out("headline"),
+      followers: out("followers"),
+      imp: out("impressions"),
+      members: out("members"),
+      inbox: out("inbox"),
+      announce: out("announce"),
     };
     const likes = qa("[data-out='likes']");
     const st = { prev: {}, live: false, timer: 0 };
-    const put = (k, v, fn) => { if (st.prev[k] !== v) { st.prev[k] = v; fn(v); } };
+    const put = (k, v, fn) => {
+      if (st.prev[k] !== v) {
+        st.prev[k] = v;
+        fn(v);
+      }
+    };
     const mq = enabled ? window.matchMedia(LIVE) : null;
 
     function render(day) {
       sec.style.setProperty("--p", (day / 180).toFixed(4));
       const s = F.stateAt(day);
-      put("day", s.dayInt, (v) => { o.day.textContent = v; });
-      put("followers", s.followersLabel, (v) => { o.followers.textContent = v; });
-      put("imp", s.impressionsLabel, (v) => { o.imp.textContent = v; });
-
-      // the profile card
-      const typed = Math.round(clamp01((day - 4) / 1.6) * NEW_HEADLINE.length);
-      put("typed", typed, (n) => { o.head.textContent = NEW_HEADLINE.slice(0, n); });
-      put("typing", day >= 4 && day < 6 ? (typed < NEW_HEADLINE.length ? 2 : 1) : day >= 6 ? 3 : 0, (v) => {
-        card.classList.toggle("is-striking", v === 1 || v === 2);
-        card.classList.toggle("is-typing", v === 2);
-        card.classList.toggle("is-headlined", v === 3);
+      put("day", s.dayInt, (v) => {
+        o.day.textContent = v;
       });
+      put("followers", s.followersLabel, (v) => {
+        o.followers.textContent = v;
+      });
+      put("imp", s.impressionsLabel, (v) => {
+        o.imp.textContent = v;
+      });
+
+      // Profile card transitions
+      const typed = Math.round(clamp01((day - 4) / 1.6) * NEW_HEADLINE.length);
+      put("typed", typed, (n) => {
+        o.head.textContent = NEW_HEADLINE.slice(0, n);
+      });
+      put(
+        "typing",
+        day >= 4 && day < 6 ? (typed < NEW_HEADLINE.length ? 2 : 1) : day >= 6 ? 3 : 0,
+        (v) => {
+          card.classList.toggle("is-striking", v === 1 || v === 2);
+          card.classList.toggle("is-typing", v === 2);
+          card.classList.toggle("is-headlined", v === 3);
+        }
+      );
       put("built", day >= 5, (v) => card.classList.toggle("is-built", v));
-      put("photo", mediaAt(PHOTOS, day), (k) => { photoStack.dataset.at = k; });
-      put("banner", mediaAt(BANNERS, day), (k) => { bannerStack.dataset.at = k; });
+      put("photo", mediaAt(PHOTOS, day), (k) => {
+        photoStack.dataset.at = k;
+      });
+      put("banner", mediaAt(BANNERS, day), (k) => {
+        bannerStack.dataset.at = k;
+      });
       put("about", day >= 5.5, (v) => card.classList.toggle("has-about", v));
       put("dip", day >= 12 && day < 21, (v) => card.classList.toggle("is-dip", v));
       put("speaker", day >= 138, (v) => card.classList.toggle("is-speaker", v));
       put("final", day >= 178, (v) => card.classList.toggle("is-final", v));
       put("inbox", INBOUND.filter((d) => day >= d).length, (n) => {
-        o.inbox.textContent = n; card.classList.toggle("has-inbox", n > 0);
+        o.inbox.textContent = n;
+        card.classList.toggle("has-inbox", n > 0);
       });
-      put("members", Math.round(140 * clamp01((day - 121) / 29)), (n) => { o.members.textContent = n; });
+      put("members", Math.round(140 * clamp01((day - 121) / 29)), (n) => {
+        o.members.textContent = n;
+      });
 
-      const fOn = newest(FEATURED, day, 2), pOn = newest(POSTS, day, 2);
+      const fOn = newest(FEATURED, day, 2);
+      const pOn = newest(POSTS, day, 2);
+      const fLatest = fOn.size ? Math.max(...fOn) : -1;
+      const pLatest = pOn.size ? Math.max(...pOn) : -1;
+
       put("feats", [...fOn].join(), () => {
-        feats.forEach((li, i) => li.classList.toggle("is-on", fOn.has(i)));
+        feats.forEach((li, i) => {
+          li.classList.toggle("is-on", fOn.has(i));
+          li.classList.toggle("is-newest", i === fLatest);
+        });
         card.classList.toggle("has-feat", fOn.size > 0);
       });
       put("posts", [...pOn].join(), () => {
-        posts.forEach((li, i) => li.classList.toggle("is-on", pOn.has(i)));
+        posts.forEach((li, i) => {
+          li.classList.toggle("is-on", pOn.has(i));
+          li.classList.toggle("is-newest", i === pLatest);
+        });
         card.classList.toggle("has-posts", pOn.size > 0);
       });
-      POSTS.forEach((p, i) => put("likes" + i, Math.round(p.likes * clamp01((day - p.d) / (p.to - p.d))), (n) => { likes[i].textContent = n; }));
+      POSTS.forEach((p, i) =>
+        put("likes" + i, Math.round(p.likes * clamp01((day - p.d) / (p.to - p.d))), (n) => {
+          likes[i].textContent = n;
+        })
+      );
 
-      // notifications: every one whose day has come (the stack clips the old ones)
-      put("notes", NOTES.filter((n) => day >= n.d).length, (k) => notes.forEach((li, i) => {
-        li.classList.toggle("is-on", i < k);
-        li.classList.toggle("is-latest", i === k - 1);
-      }));
+      // Notifications: every one whose day has come (mobile displays the latest toast)
+      put("notes", NOTES.filter((n) => day >= n.d).length, (k) => {
+        notes.forEach((li, i) => {
+          li.classList.toggle("is-on", i < k);
+          li.classList.toggle("is-latest", i === k - 1);
+        });
+      });
 
-      // the story and the timeline
+      // Story & timeline
       put("stage", stageAt(day), (k) => {
         stages.forEach((el, i) => el.classList.toggle("is-on", i === k));
         if (st.prev.spoken && st.live) {
           clearTimeout(st.timer);
-          st.timer = setTimeout(() => { o.announce.textContent = `Stage ${k + 1} of 9: ${STAGES[k].title}`; }, 450);
+          st.timer = setTimeout(() => {
+            o.announce.textContent = `Stage ${k + 1} of 9: ${STAGES[k].title}`;
+          }, 450);
         }
         st.prev.spoken = true;
       });
-      put("month", day <= 30 ? 0 : Math.min(5, Math.ceil(day / 30) - 1), (m) => months.forEach((el, i) => {
-        el.classList.toggle("is-on", i === m); el.classList.toggle("is-past", i < m);
-      }));
+      put("month", day <= 30 ? 0 : Math.min(5, Math.ceil(day / 30) - 1), (m) =>
+        months.forEach((el, i) => {
+          el.classList.toggle("is-on", i === m);
+          el.classList.toggle("is-past", i < m);
+        })
+      );
     }
 
     function update() {
@@ -177,13 +249,17 @@ function LivingProfile() {
       render(dayAt(run > 0 ? clamp01((top - tr.top) / run) : 0));
     }
 
-    // Plain page: the finished profile. Scroll scene: wherever the scroll is.
     function setMode() {
       const next = !!(mq && mq.matches);
       if (next !== st.live || !st.prev.mode) {
-        st.live = next; st.prev = { mode: true };
+        st.live = next;
+        st.prev = { mode: true };
         sec.classList.toggle("is-live", next);
-        if (!next) { render(180); stages.forEach((el) => el.classList.remove("is-on")); }
+        if (!next) {
+          render(180);
+          stages.forEach((el) => el.classList.remove("is-on"));
+        }
+        if (window.__lenis) window.__lenis.resize();
       }
       update();
     }
@@ -191,101 +267,154 @@ function LivingProfile() {
     const offs = [];
     if (mq) {
       offs.push(whileVisible(sec, update, 200), onLayout(setMode));
-      mq.addEventListener("change", setMode);
-      offs.push(() => mq.removeEventListener("change", setMode));
+      if (mq.addEventListener) {
+        mq.addEventListener("change", setMode);
+        offs.push(() => mq.removeEventListener("change", setMode));
+      } else {
+        mq.addListener(setMode);
+        offs.push(() => mq.removeListener(setMode));
+      }
     }
     setMode();
     return () => {
-      offs.forEach((f) => f()); clearTimeout(st.timer);
-      sec.classList.remove("is-live"); sec.style.removeProperty("--p");
+      offs.forEach((f) => f());
+      clearTimeout(st.timer);
+      sec.classList.remove("is-live");
+      sec.style.removeProperty("--p");
     };
   }, []);
 
-  // Month buttons: in the scroll scene they travel to that month; on the plain page they jump to its stage.
-  const goMonth = (m) => {
+  const scrollToDay = (day) => {
     const sec = ref.current;
     if (!sec) return;
-    const day = m * 30 + (m ? 1 : 0);
     if (sec.classList.contains("is-live")) {
-      const track = sec.querySelector(".lp-track"), pin = sec.querySelector(".lp-pin");
+      const track = sec.querySelector(".lp-track");
+      const pin = sec.querySelector(".lp-pin");
       const top = parseFloat(getComputedStyle(pin).top) || 0;
-      const y = track.getBoundingClientRect().top + window.scrollY - top + progressAt(day) * (track.offsetHeight - pin.offsetHeight);
-      window.scrollTo({ top: Math.round(y) + 1 });
+      const run = track.offsetHeight - pin.offsetHeight;
+      const y =
+        track.getBoundingClientRect().top + window.scrollY - top + progressAt(day) * run;
+      const targetY = Math.max(0, Math.round(y) + 1);
+      if (window.__lenis) {
+        window.__lenis.scrollTo(targetY, { duration: 0.85 });
+      } else {
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      }
     } else {
       sec.querySelector("#lp-s" + (stageAt(day) + 1))?.scrollIntoView({ block: "start" });
     }
   };
 
+  const goMonth = (m) => {
+    const day = m * 30 + (m ? 1 : 0);
+    scrollToDay(day);
+  };
+
+  const onLineClick = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width) return;
+    const ratio = clamp01((e.clientX - rect.left) / rect.width);
+    scrollToDay(Math.round(ratio * 180));
+  };
+
   return (
     <section className="lp" id="first-180" aria-labelledby="lp-h" ref={ref}>
-      {/* MOVED (8 Nov 2026): the head (#8, kicker, headline) was here, above the pinned screen. It now sits inside
-          .lp-pin, so it is on the same screen as the profile on desktop and phone. */}
-
       <div className="lp-track">
         <div className="lp-pin">
-          <div className="lp-aura" aria-hidden="true"><span className="lp-blob lp-blob--a" /><span className="lp-blob lp-blob--b" /><span className="lp-blob lp-blob--c" /></div>
+          <div className="lp-aura" aria-hidden="true">
+            <span className="lp-blob lp-blob--a" />
+            <span className="lp-blob lp-blob--b" />
+            <span className="lp-blob lp-blob--c" />
+          </div>
+
           <div className="wrap lp-head" ref={headWrapRef}>
-            <span className="marker lp-marker" aria-hidden="true">#8</span>{/* section number, like the other home sections (7 Nov 2026) */}
+            <span className="marker lp-marker" aria-hidden="true">#8</span>
             <p className="lp-kicker">The first 180 days</p>
-            {/* REPLACED (7 Nov 2026): the two-line headline and the lede under it.
-            <h2 id="lp-h">Watch a profile come to life.{" "}<em>From an empty page to a voice in your field.</em></h2>
-            <p className="lp-lede">
-              An example engagement, day by day. The profile changes the way yours would, and the notifications show
-              what starts to arrive. The profile and every number here are illustrative.
-            </p> */}
-            {/* one headline, written in word by word as it scrolls up (same reveal as the #2 quote) */}
-            <h2 id="lp-h" className="lp-h" ref={headRef} aria-label="How would your profile transform in 180 days?">
+            <h2
+              id="lp-h"
+              className="lp-h"
+              ref={headRef}
+              aria-label="How would your profile transform in 180 days?"
+            >
               <RevealWords text="How would your profile transform in 180 days?" />
             </h2>
           </div>
-          <div className="wrap lp-stagebox">
 
-            {/* the story: day counter and the stage in view */}
+          <div className="wrap lp-stagebox">
+            {/* Story: day counter + active stage */}
             <div className="lp-story">
-              <p className="lp-day" aria-hidden="true"><span className="lp-day__word">Day</span>{" "}<span data-out="day">0</span><span className="lp-day__of"> of 180</span></p>
+              <p className="lp-day" aria-hidden="true">
+                <span className="lp-day__word">Day</span>{" "}
+                <span data-out="day">0</span>
+                <span className="lp-day__of"> of 180</span>
+              </p>
               <ol className="lp-stages">
                 {STAGES.map((s, i) => (
                   <li className="lp-stage" id={"lp-s" + (i + 1)} key={s.title}>
-                    <p className="lp-stage__when"><span className="lp-num" aria-hidden="true">{i + 1}</span>{i ? `Days ${s.day}–${stageEnd(i)}` : "Day 0"}</p>
+                    <p className="lp-stage__when">
+                      <span className="lp-num" aria-hidden="true">{i + 1}</span>
+                      {i ? `Days ${s.day}–${stageEnd(i)}` : "Day 0"}
+                    </p>
                     <h3 className="lp-stage__title">{s.title}</h3>
                     <p className="lp-stage__see">{s.see}</p>
                     <p className="lp-stage__do">
-                      <span className="lp-stage__label">What we do{s.tier ? <span className="lp-tier">{TIER[s.tier]}</span> : null}</span>
+                      <span className="lp-stage__label">
+                        What we do
+                        {s.tier ? <span className="lp-tier">{TIER[s.tier]}</span> : null}
+                      </span>
                       {s.do}
                     </p>
-                    {/* REMOVED (7 Nov 2026), see HIDDEN_SECTIONS.md: the dip's line, "Most people stop posting here. We don't."
-                        The words stay in lib/first180Story.js (the 180 days page uses them to find the dip). To bring it back, uncomment:
-                    {s.note ? <p className="lp-stage__note">{s.note}</p> : null} */}
                   </li>
                 ))}
               </ol>
             </div>
 
-            {/* the living profile */}
+            {/* The living profile */}
             <div className="lp-cardbox" aria-hidden="true">
               <div className="lp-card lp-glass">
                 <span className="lp-tag">Illustrative</span>
-                <div className="lp-banner"><BannerStack /></div>
-                <span className="lp-inbox"><Icon n="msg" /><b data-out="inbox">0</b></span>
+                <div className="lp-banner">
+                  <BannerStack />
+                </div>
+                <span className="lp-inbox">
+                  <Icon n="msg" />
+                  <b data-out="inbox">0</b>
+                </span>
                 <div className="lp-id">
                   <span className="lp-avatar">
                     <PhotoStack />
                   </span>
-                  <p className="lp-name">{PERSON.name}<span className="lp-badge">Speaker</span></p>
+                  <p className="lp-name">
+                    {PERSON.name}
+                    <span className="lp-badge">Speaker</span>
+                  </p>
                   <p className="lp-headline">
                     <span className="lp-headline__old">{OLD_HEADLINE}</span>
-                    <span className="lp-headline__new"><span data-out="headline" /><span className="lp-caret" /></span>
+                    <span className="lp-headline__new">
+                      <span data-out="headline" />
+                      <span className="lp-caret" />
+                    </span>
                   </p>
                   <p className="lp-stats">
-                    <span><b data-out="followers">1,000</b> followers</span>
-                    <span className="lp-stats__imp"><b data-out="impressions">0</b> impressions</span>
-                    <span className="lp-dipchip"><Icon n="down" />Reach down this week</span>
+                    <span>
+                      <b data-out="followers">1,000</b> followers
+                    </span>
+                    <span className="lp-stats__imp">
+                      <b data-out="impressions">0</b> impressions
+                    </span>
+                    <span className="lp-dipchip">
+                      <Icon n="down" />
+                      Reach down this week
+                    </span>
                   </p>
                 </div>
                 <dl className="lp-rows">
                   <div className="lp-row">
                     <dt>About</dt>
-                    <dd><span className="lp-empty lp-empty--about">No About section yet.</span><span className="lp-about">{F.PROFILE.aboutAfter}</span></dd>
+                    <dd>
+                      <span className="lp-empty lp-empty--about">No About section yet.</span>
+                      <span className="lp-about">{F.PROFILE.aboutAfter}</span>
+                    </dd>
                   </div>
                   <div className="lp-row">
                     <dt>Featured</dt>
@@ -294,8 +423,17 @@ function LivingProfile() {
                       <ul className="lp-feat">
                         {FEATURED.map((f) => (
                           <li key={f.tag}>
-                            <Icon n={f.icon} /><span className="lp-pill">{f.tag}</span>
-                            <span className="lp-feat__text">{f.text}{f.members ? <> · <b data-out="members">0</b> members</> : null}</span>
+                            <Icon n={f.icon} />
+                            <span className="lp-pill">{f.tag}</span>
+                            <span className="lp-feat__text">
+                              {f.text}
+                              {f.members ? (
+                                <>
+                                  {" "}
+                                  · <b data-out="members">0</b> members
+                                </>
+                              ) : null}
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -308,8 +446,12 @@ function LivingProfile() {
                       <ul className="lp-act">
                         {POSTS.map((p) => (
                           <li key={p.text}>
-                            <span className="lp-pill">{p.tag}</span><span className="lp-act__text">{p.text}</span>
-                            <span className="lp-likes"><Icon n="heart" /><b data-out="likes">0</b></span>
+                            <span className="lp-pill">{p.tag}</span>
+                            <span className="lp-act__text">{p.text}</span>
+                            <span className="lp-likes">
+                              <Icon n="heart" />
+                              <b data-out="likes">0</b>
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -319,15 +461,24 @@ function LivingProfile() {
               </div>
             </div>
 
-            {/* notifications, newest on top */}
+            {/* Notifications (newest on top) */}
             <div className="lp-notes" aria-hidden="true">
               <ol className="lp-notes__list">
                 {NOTES.map((n, i) => (
-                  <li className={"lp-note" + (n.tone ? " lp-note--" + n.tone : "")} key={n.title} style={{ order: -i }}>
+                  <li
+                    className={"lp-note" + (n.tone ? " lp-note--" + n.tone : "")}
+                    key={n.title}
+                    style={{ order: -i }}
+                  >
                     <div className="lp-note__in lp-glass">
-                      <span className="lp-note__icon"><Icon n={n.icon} /></span>
+                      <span className="lp-note__icon">
+                        <Icon n={n.icon} />
+                      </span>
                       <div className="lp-note__text">
-                        <p className="lp-note__top"><span>{n.app}</span><span>Day {Math.floor(n.d)}</span></p>
+                        <p className="lp-note__top">
+                          <span>{n.app}</span>
+                          <span>Day {Math.floor(n.d)}</span>
+                        </p>
                         <p className="lp-note__title">{n.title}</p>
                         <p className="lp-note__body">{n.body}</p>
                       </div>
@@ -337,54 +488,94 @@ function LivingProfile() {
               </ol>
             </div>
 
-            {/* the timeline */}
+            {/* Interactive timeline */}
             <div className="lp-time">
-              <div className="lp-time__line" aria-hidden="true">
-                {STAGES.map((s) => <span className="lp-time__dot" key={s.day} style={{ "--at": (s.day / 180).toFixed(4) }} />)}
+              <div
+                className="lp-time__line"
+                aria-hidden="true"
+                onClick={onLineClick}
+              >
+                {STAGES.map((s) => (
+                  <span
+                    className="lp-time__dot"
+                    key={s.day}
+                    style={{ "--at": (s.day / 180).toFixed(4) }}
+                  />
+                ))}
               </div>
               <ol className="lp-axis">
                 {[0, 1, 2, 3, 4, 5].map((m) => (
                   <li key={m}>
-                    <button type="button" className="lp-ax" onClick={() => goMonth(m)} aria-label={`Go to month ${m + 1}`}>
-                      <span className="lp-ax__long">Month </span><span className="lp-ax__short">M</span>{m + 1}
+                    <button
+                      type="button"
+                      className="lp-ax"
+                      onClick={() => goMonth(m)}
+                      aria-label={`Go to month ${m + 1}`}
+                    >
+                      <span className="lp-ax__long">Month </span>
+                      <span className="lp-ax__short">M</span>
+                      {m + 1}
                     </button>
                   </li>
                 ))}
               </ol>
             </div>
+
             <p className="lp-sr" aria-live="polite" data-out="announce" />
           </div>
         </div>
       </div>
 
-      {/* day 0 and day 180 */}
+      {/* Day 0 and Day 180 side by side */}
       <div className="wrap lp-end">
-        <h3 className="lp-end__h">Day 0 and day 180, <em>side by side.</em></h3>
+        <h3 className="lp-end__h">
+          Day 0 and day 180, <em>side by side.</em>
+        </h3>
         <div className="lp-vs">
           <div className="lp-mini lp-glass lp-mini--before">
             <p className="lp-mini__day">Day 0</p>
-            <div className="lp-mini__banner"><BannerStack at={0} /></div>
-            <span className="lp-mini__avatar"><PhotoStack at={0} /></span>
+            <div className="lp-mini__banner">
+              <BannerStack at={0} />
+            </div>
+            <span className="lp-mini__avatar">
+              <PhotoStack at={0} />
+            </span>
             <p className="lp-mini__name">{PERSON.name}</p>
             <p className="lp-mini__head">{OLD_HEADLINE}</p>
             <dl className="lp-mini__rows">
-              {F.FINALE.rows.map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.before}</dd></div>)}
+              {F.FINALE.rows.map((r) => (
+                <div key={r.label}>
+                  <dt>{r.label}</dt>
+                  <dd>{r.before}</dd>
+                </div>
+              ))}
             </dl>
           </div>
           <div className="lp-mini lp-glass lp-mini--after">
             <p className="lp-mini__day">Day 180</p>
-            <div className="lp-mini__banner"><BannerStack /></div>
-            <span className="lp-mini__avatar"><PhotoStack /></span>
+            <div className="lp-mini__banner">
+              <BannerStack />
+            </div>
+            <span className="lp-mini__avatar">
+              <PhotoStack />
+            </span>
             <p className="lp-mini__name">{PERSON.name}</p>
             <p className="lp-mini__head">{NEW_HEADLINE}</p>
             <dl className="lp-mini__rows">
-              {F.FINALE.rows.map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.after}</dd></div>)}
+              {F.FINALE.rows.map((r) => (
+                <div key={r.label}>
+                  <dt>{r.label}</dt>
+                  <dd>{r.after}</dd>
+                </div>
+              ))}
             </dl>
           </div>
         </div>
         <div className="lp-end__cta">
           <CallButton className="lp-callwide">Book a call</CallButton>
-          <p className="lp-end__note">Illustrative journey. Real results depend on your niche, starting point and consistency.</p>
+          <p className="lp-end__note">
+            Illustrative journey. Real results depend on your niche, starting point and consistency.
+          </p>
         </div>
       </div>
     </section>

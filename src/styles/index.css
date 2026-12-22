@@ -15,3 +15,4 @@
 @import "../sections/proofwall/proofwall.css" layer(site);   /* Proof Wall (all its files live in sections/proofwall/, images in public/proof/) */
 @import "./palettes.css" layer(site);
 @import "./colors.css" layer(site);
+@import "./home-obsidian.css" layer(site);

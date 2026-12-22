@@ -7,7 +7,7 @@
   --max: 1120px;
   --radius: 10px;
   --radius-btn: 6px;
-  --nav-h: 68px;
+  --nav-h: 84px;
   --gutter-l: max(clamp(16px, 5vw, 48px), env(safe-area-inset-left, 0px));
   --gutter-r: max(clamp(16px, 5vw, 48px), env(safe-area-inset-right, 0px));
   --section-y: clamp(4rem, 9vw, 7rem);
@@ -175,93 +175,285 @@ table.data th{ font: 500 .7rem/1.4 var(--font); letter-spacing: .12em; text-tran
 .skip{ position: absolute; left: var(--gutter-l); top: -100px; z-index: 100; background: var(--ink); color: var(--bg); padding: .6rem 1rem; border-radius: var(--radius-btn); }
 .skip:focus{ top: calc(env(safe-area-inset-top, 0px) + 8px); }
 
-/* ---------- nav ----------
-   Solid by default: --bg (lightly frosted) + --line rule. On home, while the hero is under the bar, the router removes
-   .is-scrolled and the bar goes transparent with cream type. The router toggles .is-scrolled with an
-   IntersectionObserver on the hero (REBUILD 5.1 declares the class but never wires it). */
+/* ---------- floating glassfrost nav (smooth transition, no outline) ---------- */
 .nav{
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50;
-  background: var(--bg); color: var(--ink); border-bottom: 1px solid var(--line);
-  transition: background-color .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding: 14px var(--gutter-r) 12px var(--gutter-l);
+  background: transparent;
+  border-bottom: 0;
+  pointer-events: none;
+}
+/* Force outer navbar wrapper to stay completely invisible on all views (overrides palettes.css) */
+/* Force outer navbar wrapper and any pseudo-element dividers to stay invisible */
+#site-nav.nav{
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#site-nav.nav::before,
+#site-nav.nav::after{
+  display: none !important;
+  content: none !important;
+}
+
+/* Light-page & scrolled state: soft frosted white glass */
+.nav__inner{
+  pointer-events: auto;
+  position: relative;
+  max-width: var(--max);
+  min-height: 58px;
+  margin-inline: auto;
+  padding: .34rem .36rem .34rem 1.55rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  border-radius: 999px;
+  color: var(--ink);
+  background-color: rgba(255, 255, 255, .74);
+  border: none;
+  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, .16);
+  transition:
+    background-color .45s var(--ease),
+    color .45s var(--ease),
+    box-shadow .45s var(--ease);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  .nav__inner{
+    background-color: rgba(255, 255, 255, .58);
+    backdrop-filter: blur(10px) saturate(160%);
+    -webkit-backdrop-filter: blur(10px) saturate(160%);
+  }
+}
+
+.nav__brand{
+  font: 400 min(1.25rem, 4.1vw)/1 var(--serif);
+  letter-spacing: -.02em;
+  color: inherit;
+  text-decoration: none;
+  margin-right: auto;
+  white-space: nowrap;
+  transition: color .45s var(--ease), text-shadow .45s var(--ease);
+}
+
+.nav__menu{ display: flex; align-items: center; gap: 1.5rem; }
+.nav__links{ display: flex; align-items: center; gap: 1.5rem; font-size: .92rem; }
+.nav__links a{
+  position: relative;
+  padding-block: .35rem;
+  color: color-mix(in oklch, var(--ink) 74%, transparent);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .45s var(--ease), text-shadow .45s var(--ease);
+}
+.nav__links a:hover,
+.nav__links a.is-active{
+  color: var(--ink);
+}
+.nav__links a.is-active::after{
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 999px;
+  background-color: var(--accent, #1e2f5c);
+  transition: background-color .45s var(--ease);
+}
+
+/* High specificity so call-button.css never overrides the navbar CTA across pages */
+.nav .btn.callbtn.nav__cta{
+  --cb-bg: #16151a;
+  --cb-fg: #ffffff;
+  --cb-hover: #2a2830;
+  padding: .82rem 1.4rem;
+  background-color: var(--cb-bg);
+  color: var(--cb-fg);
+  border: none;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .38);
+  transition: background-color .45s var(--ease), color .45s var(--ease), transform .3s var(--ease);
+}
+html.motion .nav .btn.callbtn.nav__cta{ animation: none; }
+.nav .btn.callbtn.nav__cta::before{ display: none; }
+.nav .btn.callbtn.nav__cta:hover,
+.nav .btn.callbtn.nav__cta:focus-visible{
+  background-color: var(--cb-hover);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -10px rgba(0, 0, 0, .45);
+}
+
+/* Over the dark Home hero only: clear frost + white links + white CTA */
+body[data-nav="clear"] .nav .nav__inner{
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, .14);
+  box-shadow: 0 16px 38px -14px rgba(0, 0, 0, .42);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
-  .nav{ background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  body[data-nav="clear"] .nav .nav__inner{
+    backdrop-filter: blur(8px) saturate(150%);
+    -webkit-backdrop-filter: blur(8px) saturate(150%);
+  }
 }
-.nav__inner{ position: relative; min-height: var(--nav-h); display: flex; align-items: center; gap: 1.5rem; }
-.nav__brand{ font: 400 1.4rem/1 var(--serif); letter-spacing: -.02em; text-decoration: none; margin-right: auto; white-space: nowrap; }
-/* 8 Nov 2026: the brand is the full name now, so on phones it shrinks with the screen to stay on one line beside the menu button */
-.nav__brand{ font-size: min(1.4rem, 5vw); }
-.nav__menu{ display: flex; align-items: center; gap: 1.75rem; }
-.nav__links{ display: flex; gap: 1.75rem; font-size: .95rem; }
-.nav__links a{ text-decoration: none; opacity: .85; transition: opacity .2s var(--ease); white-space: nowrap; }   /* nowrap: 8 Nov 2026 */
-.nav__links a:hover{ opacity: 1; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }
-.nav .btn{ padding: .6rem 1.15rem; }
-.nav__cta{ background: var(--accent); color: var(--on-accent); }
-.nav__cta:hover{ background: var(--accent-dark); }
+body[data-nav="clear"] .nav .nav__brand{
+  color: #ffffff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .3);
+}
+body[data-nav="clear"] .nav .nav__links a{
+  color: rgba(255, 255, 255, .86);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .3);
+}
+body[data-nav="clear"] .nav .nav__links a:hover,
+body[data-nav="clear"] .nav .nav__links a.is-active{
+  color: #ffffff;
+}
+body[data-nav="clear"] .nav .nav__links a.is-active::after{
+  background-color: var(--gold, #eab468);
+}
+body[data-nav="clear"] .nav .btn.callbtn.nav__cta{
+  --cb-bg: #ffffff;
+  --cb-fg: #121116;
+  --cb-hover: #fff8eb;
+  background-color: var(--cb-bg);
+  color: var(--cb-fg);
+  box-shadow: 0 8px 22px -10px rgba(0, 0, 0, .35);
+}
+body[data-nav="clear"] .nav .btn.callbtn.nav__cta:hover,
+body[data-nav="clear"] .nav .btn.callbtn.nav__cta:focus-visible{
+  background-color: var(--cb-hover);
+  color: #121116;
+}
+
 .nav__toggle{
-  display: none; position: relative; width: 44px; height: 44px; margin-right: -10px; padding: 0;
-  border: 0; border-radius: var(--radius-btn); background: transparent; color: inherit; cursor: pointer;
+  display: none;
+  position: relative;
+  width: 42px;
+  height: 42px;
+  margin-right: 0;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background-color: rgba(15, 23, 42, .08);
+  color: inherit;
+  cursor: pointer;
+  transition: background-color .35s var(--ease), color .35s var(--ease);
+}
+body[data-nav="clear"] .nav .nav__toggle{
+  background-color: rgba(255, 255, 255, .14);
+  color: #ffffff;
 }
 .nav__bar{
-  position: absolute; left: 12px; width: 20px; height: 1.5px; border-radius: 1px; background: currentColor;
-  transition: transform .2s var(--ease);
+  position: absolute;
+  left: 11px;
+  width: 20px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform .2s var(--ease), opacity .2s var(--ease);
 }
-.nav__bar:nth-child(1){ top: 15px; } .nav__bar:nth-child(2){ top: 21px; } .nav__bar:nth-child(3){ top: 27px; }
+.nav__bar:nth-child(1){ top: 14px; }
+.nav__bar:nth-child(2){ top: 20px; }
+.nav__bar:nth-child(3){ top: 26px; }
 .nav.is-open .nav__bar:nth-child(1){ transform: translateY(6px) rotate(45deg); }
-.nav.is-open .nav__bar:nth-child(2){ transform: scaleX(0); }
+.nav.is-open .nav__bar:nth-child(2){ transform: scaleX(0); opacity: 0; }
 .nav.is-open .nav__bar:nth-child(3){ transform: translateY(-6px) rotate(-45deg); }
 
-/* light / dark switch (uses the theme script at the end of the page) */
-.nav__theme{ display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
-.nav__theme-btn{ min-height: 32px; padding: 0 .8rem; border: 0; border-radius: 999px; background: transparent;
-  color: inherit; font: 500 .85rem/1 var(--font); cursor: pointer; opacity: .8; transition: background-color .2s var(--ease), opacity .2s var(--ease); }
-.nav__theme-btn:hover{ opacity: 1; background: var(--accent-soft); }
-.nav__theme-btn[aria-pressed="true"]{ opacity: 1; background: var(--accent); color: var(--on-accent); }
-body[data-nav="clear"] .nav:not(.is-open) .nav__theme{ border-color: color-mix(in oklch, var(--cream) 45.1%, transparent); }
-body[data-nav="clear"] .nav:not(.is-open) .nav__theme-btn:hover{ background: color-mix(in oklch, var(--cream) 14.9%, transparent); }
-body[data-nav="clear"] .nav:not(.is-open) .nav__theme-btn[aria-pressed="true"]{ background: var(--cream); color: var(--photo-ink); }
-
-/* over the hero (home only, before .is-scrolled) */
-body[data-nav="clear"] .nav:not(.is-open){
-  background: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 18%, transparent), color-mix(in oklch, var(--photo-ink) 0%, transparent)); color: var(--cream); border-bottom-color: transparent;
-  backdrop-filter: none; -webkit-backdrop-filter: none;
-}
-/* over the dark hero the nav button is the white call pill, like the other buttons on dark (7 Nov 2026). Was:
-body[data-nav="clear"] .nav:not(.is-open) .nav__cta{ background: var(--brand); color: var(--cream); border-color: color-mix(in oklch, var(--cream) 22%, transparent); }
-body[data-nav="clear"] .nav:not(.is-open) .nav__cta:hover{ border-color: color-mix(in oklch, var(--cream) 45%, transparent); background: var(--accent-dark); } */
-body[data-nav="clear"] .nav:not(.is-open) .btn.nav__cta{
-  --cb-bg: var(--bg); --cb-fg: var(--accent-deep, var(--brand)); --cb-hover: #fff;
-  background: var(--cb-bg); color: var(--cb-fg); border-color: transparent; box-shadow: 0 12px 26px -12px rgb(0 0 0 / .45);
-}
-
-/* phones and narrow laptops: hamburger + drop-down panel (JS). Without JS the links simply wrap under the brand.
-   8 Nov 2026: was max-width 720px; the full brand name "Incredible Corporate Communication" needs the room, so the
-   burger now takes over below 1180px (keep in step with Nav.jsx). */
+/* Mobile & narrow laptops */
 @media (max-width: 1179px){
-  html:not(.js) .nav__inner{ flex-wrap: wrap; padding-block: .75rem; gap: .75rem 1.25rem; }
+  .nav{ padding: 12px var(--gutter-r) 10px var(--gutter-l); }
+  .nav__inner{ position: relative; min-height: 54px; padding: .35rem .4rem .35rem 1.15rem; gap: .75rem; }
+  html:not(.js) .nav__inner{ flex-wrap: wrap; border-radius: 24px; padding: .75rem 1.15rem; }
   html:not(.js) .nav__menu, html:not(.js) .nav__links{ flex-wrap: wrap; gap: .75rem 1.25rem; }
-  html.js .nav__toggle{ display: block; }
+  html.js .nav__toggle{ display: block; flex: none; }
   html.js .nav__menu{
-    display: none; position: absolute; top: 100%; left: 0; right: 0;
-    flex-direction: column; align-items: stretch; gap: 0;
-    padding: .25rem var(--gutter-r) 1.25rem var(--gutter-l);
-    background: var(--bg); color: var(--ink); border-bottom: 1px solid var(--line);
-    box-shadow: 0 18px 40px color-mix(in oklch, var(--photo-ink) 12.5%, transparent);
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: .5rem 1.25rem 1.25rem;
+    border-radius: 24px;
+    background-color: rgba(255, 255, 255, .86);
+    color: var(--ink);
+    border: none;
+    box-shadow: 0 20px 44px -14px rgba(15, 23, 42, .20);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+    html.js .nav__menu{
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+    }
+  }
+  html.js body[data-nav="clear"] .nav__menu{
+    background-color: rgba(18, 16, 14, .78);
+    color: #ffffff;
+    box-shadow: 0 24px 52px -12px rgba(0, 0, 0, .55);
   }
   html.js .nav.is-open .nav__menu{ display: flex; }
-  html.motion .nav.is-open .nav__menu{ animation: nav-drop .32s var(--ease); }
-  html.js .nav__links{ flex-direction: column; gap: 0; font-size: 1.05rem; }
-  html.js .nav__links a{ display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid var(--line); opacity: 1; }
-  html.js .nav__menu .nav__cta{ margin-top: 1rem; padding: .85rem 1.7rem; }
-  html.js .nav__menu .nav__theme{ align-self: flex-start; margin-top: 1rem; }
-  html.js .nav__theme-btn{ min-height: 40px; padding: 0 1rem; }
-  .nav__inner{ position: static; }
-  .nav{ position: sticky; }
+  html.motion .nav.is-open .nav__menu{ animation: nav-drop .28s var(--ease); }
+  html.js .nav__links{ flex-direction: column; align-items: stretch; gap: 0; font-size: 1.05rem; }
+  html.js .nav__links a{
+    display: flex;
+    align-items: center;
+    min-height: 50px;
+    border-bottom: 1px solid color-mix(in oklch, var(--ink) 10%, transparent);
+    color: inherit;
+  }
+  html.js body[data-nav="clear"] .nav__links a{
+    border-bottom-color: rgba(255, 255, 255, .14);
+    color: rgba(255, 255, 255, .94);
+  }
+  html.js .nav__links a.is-active::after{ display: none; }
+  html.js .nav__links a.is-active{ color: var(--accent, #1e2f5c); font-weight: 500; }
+  html.js body[data-nav="clear"] .nav__links a.is-active{ color: var(--gold-hi, #fbe3b5); }
+  html.js .nav__menu .nav__cta{ margin-top: 1rem; padding: .9rem 1.7rem; width: 100%; }
 }
-@keyframes nav-drop{ from{ transform: translateY(-8px); } to{ transform: none; } }
+@keyframes nav-drop{
+  from{ opacity: 0; transform: translateY(-8px) scale(.98); }
+  to{ opacity: 1; transform: none; }
+}
 
-/* hero tucks under the transparent nav (nav-h + its 1px bottom border, so no page background shows above the photo) */
-.view-home > .hero{ margin-top: calc(-1 * (var(--nav-h) + 1px)); padding-top: var(--nav-h); }
+/* Let Case Studies start at the top edge behind the floating pill so its golden glow isn't clipped at 84px */
+.view-case > :first-child{
+  padding-top: 0;
+}
+.view-case section:first-of-type{
+  padding-top: calc(var(--nav-h) + clamp(2rem, 5vw, 4rem)) !important;
+}
+
+/* Give the Audit page breathing room below the fixed floating pill */
+.view-audit > :first-child{
+  padding-top: var(--nav-h);
+}
+
+/* Let Transformation (#180-days) start at the top edge behind the floating pill */
+/* Let Transformation (.view-180) start at y=0 behind the floating pill */
+.view-180 #first-180.lp{
+  padding-top: 0;
+}
+
+.view-180 #first-180.lp .lp-pin{
+  top: 0;
+  padding-top: calc(var(--nav-h) + .25rem);
+}
+
+html.motion .view-180 #first-180.lp.is-live .lp-pin{
+  height: 100svh;
+}
 
 /* ---------- footer: column grid + a giant low-contrast wordmark (REBUILD 5.9, in our tokens) ---------- */
 .footer{ border-top: 1px solid var(--line); padding-top: clamp(3rem, 7vw, 4.5rem); font-size: .95rem; overflow: hidden; }
@@ -395,113 +587,410 @@ html.motion .chapter__panels.is-flowed > .panel:not(.is-in){ transform: translat
 
 /* ===== home-a: hero, vignette strip, #1 the problem (chapter). Prefix ha- ===== */
 
-/* ---------- hero ---------- */
-/* .view-home > .hero (base) sets padding-top to the nav height; match its specificity to add room above it */
-.view-home > .ha-hero{
-  /* fills the whole first screen (behind the nav), content centred in it */
-  min-height: 100vh; min-height: 100svh;
-  display: flex; flex-direction: column; justify-content: center;
-  padding-top: calc(var(--nav-h) + clamp(3rem, 7vw, 5rem));
-  padding-bottom: clamp(5rem, 9vw, 7rem);
-  text-align: center;
-}
-/* layer 1: top scrim keeps the transparent nav legible, bottom scrim keeps the CTA row legible.
-   Photo overlays are the one place literal var(--photo-ink) alphas are allowed. */
-.ha-hero::before{
-  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  /* lighter since 7 Nov 2026; was 65.1% / 25.1% / 7.8% / 25.1% / 40% */
-  background: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 35%, transparent) 0%, transparent 18%, transparent 100%);
-}
-/* layer 2: the photo dissolves into the next section's background (REBUILD 4.1: 11% tall) */
-.ha-hero::after{
-  /* a long, eased fade (many stops) so the photo melts into the page instead of ending in a white band */
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 16%; z-index: 1; pointer-events: none;   /* was 34% */
-  background: linear-gradient(180deg,
-    color-mix(in oklch, var(--bg) 0%, transparent) 0%,
-    color-mix(in oklch, var(--bg) 3%, transparent) 15%,
-    color-mix(in oklch, var(--bg) 10%, transparent) 28%,
-    color-mix(in oklch, var(--bg) 22%, transparent) 40%,
-    color-mix(in oklch, var(--bg) 38%, transparent) 52%,
-    color-mix(in oklch, var(--bg) 56%, transparent) 64%,
-    color-mix(in oklch, var(--bg) 74%, transparent) 75%,
-    color-mix(in oklch, var(--bg) 88%, transparent) 86%,
-    color-mix(in oklch, var(--bg) 97%, transparent) 95%,
-    var(--bg) 100%);
-}
-/* hero background: user-supplied photo (src/assets/hero-thinker.webp, from heropic.png, 7 Nov 2026).
-   The previous painting is still at src/assets/hero.jpg ("Golden Harbor at Sunrise"): swap the url back to restore it.
-   Set on the element so it overrides every palette's --photo-img gradient. */
-.photo.ha-hero{
-  /* lighter since 7 Nov 2026 (was a 50.2% -> 70.2% navy tint) */
-  /* REPLACED (8 Nov 2026) with the new photo (statue on the right, open sky): src/assets/hero-thinker-sky.webp, as supplied.
-  background-image: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 10%, transparent), color-mix(in oklch, var(--photo-ink) 22%, transparent)), url("../assets/hero-thinker.webp"); */
-  background-image: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 10%, transparent), color-mix(in oklch, var(--photo-ink) 22%, transparent)), url("../assets/hero-thinker-sky.webp");
-  background-position: center 40%;
-}
-/* Phones (11 Nov 2026): the same photo at a smaller file size (79 KB instead of 239 KB); the picture is unchanged. */
-@media (max-width: 699px){
-  .photo.ha-hero{ background-image: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 10%, transparent), color-mix(in oklch, var(--photo-ink) 22%, transparent)), url("../assets/hero-thinker-sky-phone.webp"); }
-}
-/* the statue sits at the right edge of this photo: on screens narrower than the photo the crop is anchored to the
-   right so the statue stays in view (the photo itself is not edited) */
-@media (max-aspect-ratio: 16/10){ .photo.ha-hero{ background-position: 88% 40%; } }
-.ha-hero__inner{ text-shadow: 0 2px 18px rgb(0 0 0 / .35); }
-.ha-hero__inner{ position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: clamp(1.25rem, 3vw, 1.75rem); }
-.ha-hero h1{ max-width: 100%; }
-.ha-hero__l1{ display: block; }
-/* desktop: the first line always stays on one line, shrinking a touch if the column is narrower than the text (about 15.7em) */
-@media (min-width: 900px){
-  .ha-hero__l1{ white-space: nowrap; font-size: min(1em, calc(min(100vw - var(--gutter-l) - var(--gutter-r) - 20px, var(--max)) / 16)); }
-  /* 7 Nov 2026: the second line ("You wish to create your personal brand.") also stays on one line, the same way */
-  .ha-hero h1 em{ white-space: nowrap; font-size: min(1em, calc(min(100vw - var(--gutter-l) - var(--gutter-r) - 20px, var(--max)) / 16)); }
-}
-.ha-hero h1 em{ font-weight: 300; font-style: normal; }   /* upright since 7 Nov 2026 (was italic) */
-.ha-hero__sub{
-  max-width: 42ch; margin-inline: auto;
-  font-size: 1.1875rem; line-height: 1.55; color: color-mix(in oklch, var(--cream) 85.1%, transparent);
-}
-/* set exactly like the headline above it: same serif, light weight, display cut and tight spacing, just smaller */
-.ha-hero__sub{
-  max-width: none; font: 300 clamp(1.5rem, 2.6vw, 2.1rem)/1.3 var(--serif); letter-spacing: -.03em; color: var(--cream);
-  font-optical-sizing: none; font-variation-settings: "opsz" 72;   /* the display cut the headline uses, not the small-text one */
-  text-shadow: 0 1px 14px color-mix(in oklch, var(--photo-ink) 55%, transparent);
-}
-/* 7 Nov 2026: was bold (600); now set exactly like the headline lines above it: same size, light weight, colour,
-   spacing and optical cut, upright */
-.ha-hero__sub{
-  font-size: clamp(2.6rem, 6.5vw, 4.675rem); line-height: 1.06; font-weight: 300; font-style: normal;
-  letter-spacing: -.035em; color: inherit; text-shadow: inherit;
-  font-optical-sizing: auto; font-variation-settings: normal; text-wrap: balance;
-}
-.photo .ha-hero__sub{ color: inherit; }   /* beats ".photo p" (85% cream) so it is the headline's full cream */
-/* desktop: the headline lines shrink a touch to stay on one line; the sub-line follows the same size */
-@media (min-width: 900px){
-  .ha-hero__sub{ font-size: min(clamp(2.6rem, 6.5vw, 4.675rem), calc(min(100vw - var(--gutter-l) - var(--gutter-r) - 20px, var(--max)) / 16)); }
-}
-/* 16 Nov 2026: hero headline easier to read over the bright sky and the statue. The photo and the entrance
-   animation are unchanged; the old shadow (0 2px 18px rgb(0 0 0 / .35)) is kept above for reference.
-   - a tight dark edge plus a wider soft halo behind the letters
-   - a slightly heavier weight (was 300) so the thin strokes don't disappear */
-.ha-hero__inner{
-  text-shadow:
-    0 1px 2px color-mix(in oklch, var(--photo-ink) 60%, transparent),
-    0 2px 8px color-mix(in oklch, var(--photo-ink) 50%, transparent),
-    0 4px 30px color-mix(in oklch, var(--photo-ink) 45%, transparent);
-}
-.ha-hero h1, .ha-hero h1 em, .ha-hero__sub{ font-weight: 360; }
-.ha-hero__cta{ justify-content: center; gap: 1rem 1.75rem; margin-top: .5rem; }
-.ha-hero__cta .textlink{ font-size: 1rem; }
+/* ---------- cinematic gallery hero ---------- */
 
-/* staggered, translate-only entrance (nothing starts transparent) */
-@keyframes ha-rise{ from{ transform: translateY(22px); } to{ transform: none; } }
-html.motion .ha-hero__l1, html.motion .ha-hero h1 em, html.motion .ha-hero__sub, html.motion .ha-hero__cta, html.motion .ha-strip{
+
+/* ==========================================================================
+   HOME: OBSIDIAN CANVAS + SCROLL-WIDENING ALABASTER SHEET + 6-SECTION LAYOUT
+   ========================================================================== */
+.view-home{
+  --bg: #fdfbf6;
+  --bg-elevated: #ffffff;
+  --ink: #241908;
+  --muted: #6c5735;
+  --line: #eadcc0;
+  --accent: #b88420;
+  --accent-dark: #6e4a0a;
+  --accent-deep: #382405;
+  --accent-soft: #f6eedb;
+  --pop: #b88420;
+  --pop-soft: #f6eedb;
+  --pop-ink: #8a5e0d;
+  background-color: #0d0a08;
+  color: var(--ink);
+}
+
+/* First viewport stays 100% dark obsidian with zero light strip peeking on load */
+.view-home > .ha-hero{
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: calc(var(--nav-h) + clamp(8rem, 24vh, 15rem));
+  padding-bottom: clamp(2.25rem, 5vh, 3.75rem);
+  text-align: center;
+  overflow: hidden;
+  background: #0d0a08;
+}
+/* Remove the gray bottom gradient completely */
+.ha-hero::after{
+  display: none;
+}
+
+.ha-sheet{
+  --sheet-inset: clamp(1.5rem, 6.5vw, 5.5rem);
+  --sheet-radius: 32px;
+  position: relative;
+  z-index: 3;
+  background-color: var(--bg);
+  color: var(--ink);
+  clip-path: inset(0 calc((1 - var(--sheet-p, 0)) * var(--sheet-inset)) 0 calc((1 - var(--sheet-p, 0)) * var(--sheet-inset)) round calc((1 - var(--sheet-p, 0)) * var(--sheet-radius)) calc((1 - var(--sheet-p, 0)) * var(--sheet-radius)) 0 0);
+  will-change: clip-path;
+}
+
+/* Clear clip-path once full width so sticky elements (FAQ aside) work natively */
+.ha-sheet.is-full{
+  clip-path: none;
+  will-change: auto;
+}
+
+@media (max-width: 760px){
+  .view-home > .ha-hero{
+    padding-top: calc(var(--nav-h) + clamp(11rem, 32vh, 17rem));
+    padding-bottom: clamp(2.25rem, 5vh, 3.25rem);
+  }
+  .ha-sheet{
+    --sheet-inset: 14px;
+    --sheet-radius: 22px;
+  }
+}
+
+/* ---------- Shared Home Editorial Headings ---------- */
+.hl-head{
+  display: grid;
+  gap: .75rem;
+  max-width: 40rem;
+}
+.hl-head h2,
+.hl-cred__head h2{
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -.03em;
+  color: var(--ink);
+}
+.hl-cred__head h2 em{
+  font-style: italic;
+  color: var(--accent-dark);
+}
+
+/* ---------- Band 2: Credibility & Stats ---------- */
+.hl-cred{
+  padding-block: clamp(4.5rem, 9vw, 7rem) clamp(3.5rem, 7vw, 5.5rem);
+  border-top: 0;
+}
+.hl-cred__head{
+  display: grid;
+  gap: .95rem;
+  max-width: 44rem;
+}
+.hl-cred__sub{
+  font-size: clamp(1.02rem, 1.4vw, 1.15rem);
+  line-height: 1.62;
+  color: var(--muted);
+  max-width: 54ch;
+}
+.hl-stats{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 3rem);
+  margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  padding-top: clamp(2rem, 4vw, 2.75rem);
+  border-top: 1px solid var(--line);
+}
+.hl-stat{
+  display: grid;
+  gap: .55rem;
+  align-content: start;
+}
+.hl-stat__num{
+  font: 400 clamp(2.15rem, 3.6vw, 3.1rem)/1.05 var(--serif);
+  letter-spacing: -.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.hl-stat__desc{
+  margin: 0;
+  font-size: .95rem;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 28ch;
+}
+
+/* ---------- Band 3: How We Work (2x2 Editorial Grid) ---------- */
+.hl-work{
+  padding-block: clamp(3.5rem, 7.5vw, 6rem);
+  border-top: 1px solid var(--line);
+}
+.hl-pillars{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.75rem, 4vw, 3rem) clamp(2rem, 5vw, 4.5rem);
+  list-style: none;
+  margin: clamp(2.5rem, 5vw, 3.75rem) 0 0;
+  padding: 0;
+}
+.hl-pillar{
+  display: grid;
+  gap: .65rem;
+  align-content: start;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.hl-pillar__num{
+  font: 500 .72rem/1.4 var(--font);
+  letter-spacing: .14em;
+  color: var(--accent);
+}
+.hl-pillar h3{
+  font: 400 clamp(1.35rem, 2.1vw, 1.65rem)/1.2 var(--serif);
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.hl-pillar p{
+  font-size: .98rem;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 44ch;
+}
+
+/* ---------- Band 4: Selected Case Studies (Warm Parchment) ---------- */
+.hl-cases{
+  padding-block: clamp(4rem, 8vw, 6.5rem);
+  background-color: var(--accent-soft);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.hl-cases__top{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2.5rem;
+}
+.hl-cases__links{
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.75rem;
+}
+.hl-case-grid{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2.4vw, 1.5rem);
+  margin-top: clamp(2.25rem, 4.5vw, 3.25rem);
+}
+.hl-case-card{
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+  padding: clamp(1.5rem, 2.8vw, 2rem);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform .3s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease);
+}
+.hl-case-card:hover,
+.hl-case-card:focus-visible{
+  transform: translateY(-4px);
+  border-color: var(--accent);
+  box-shadow: 0 18px 40px -20px rgba(36, 25, 8, .18);
+}
+.hl-case-card__tag{
+  font: 500 .68rem/1.4 var(--font);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent-dark);
+}
+.hl-case-card__metric{
+  font: 500 .9rem/1.4 var(--font);
+  color: var(--ink);
+  padding-bottom: .75rem;
+  border-bottom: 1px solid var(--line);
+}
+.hl-case-card h3{
+  font: 400 clamp(1.25rem, 1.8vw, 1.45rem)/1.25 var(--serif);
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.hl-case-card__summary{
+  font-size: .92rem;
+  line-height: 1.55;
+  color: var(--muted);
+  flex: 1;
+}
+.hl-case-card__cta{
+  margin-top: .4rem;
+  font: 500 .85rem/1.4 var(--font);
+  color: var(--accent-dark);
+}
+
+@media (max-width: 960px){
+  .hl-stats,
+  .hl-case-grid{
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 720px){
+  .hl-pillars{
+    grid-template-columns: 1fr;
+  }
+}
+
+.view-home > .ha-sheet,
+.view-home > .hero + *{
+  position: relative;
+  z-index: 3;
+  margin-top: -28px;
+  border-radius: 28px 28px 0 0;
+  background-color: var(--bg);
+  box-shadow: 0 -18px 48px rgba(0, 0, 0, .42);
+  overflow-x: clip;
+}
+
+.view-home > .ha-sheet > :first-child{
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+@media (max-width: 760px){
+  .view-home > .ha-hero{
+    min-height: calc(100svh + 22px);
+    padding-top: calc(var(--nav-h) + clamp(11rem, 32vh, 17rem));
+    padding-bottom: calc(clamp(2rem, 5vh, 3rem) + 22px);
+  }
+  .view-home > .ha-sheet,
+  .view-home > .hero + *{
+    margin-top: -22px;
+    border-radius: 22px 22px 0 0;
+  }
+}
+.photo.ha-hero{
+  background-image: none;
+  background-color: #0d0a08;
+}
+
+.ha-hero__bg{
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ha-hero__img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 34%;
+  object-position: 50% 42%;
+  transform: scale(1.06) translateY(-3%);
+}
+
+/* Portrait screens: frame the bust clearly in the upper-middle above the copy */
+@media (max-width: 760px){
+  .ha-hero__img{ object-position: 50% 26%; }
+  .view-home > .ha-hero{
+    padding-top: calc(var(--nav-h) + clamp(11rem, 32vh, 17rem));
+    padding-bottom: clamp(2.5rem, 6vh, 3.75rem);
+  }
+}
+
+/* Cinematic vignette: keeps the golden bust luminous while anchoring typography in rich darkness */
+.ha-hero::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 52% at 50% 38%, transparent 22%, rgb(10 8 6 / .52) 100%),
+    linear-gradient(
+      180deg,
+      rgb(10 8 6 / .46) 0%,
+      rgb(10 8 6 / .06) 24%,
+      rgb(10 8 6 / .12) 48%,
+      rgb(10 8 6 / .76) 76%,
+      rgb(10 8 6 / .95) 100%
+    );
+}
+
+
+
+.ha-hero__inner{
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(.95rem, 2.2vw, 1.35rem);
+  text-shadow:
+    0 2px 12px rgb(0 0 0 / .65),
+    0 6px 32px rgb(0 0 0 / .55);
+}
+
+.ha-hero h1{
+  max-width: 22ch;
+  font-family: var(--serif);
+  font-size: clamp(2.35rem, 5.4vw, 4.45rem);
+  font-weight: 300;
+  line-height: 1.06;
+  letter-spacing: -.03em;
+  color: #fdfaf3;
+}
+
+.ha-hero__l1{ display: block; }
+
+.ha-hero h1 em{
+  display: block;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--gold-hi, #f5d89e);
+}
+
+.photo .ha-hero__sub,
+.ha-hero__sub{
+  max-width: 52ch;
+  margin-inline: auto;
+  font: 400 clamp(.98rem, 1.35vw, 1.15rem)/1.55 var(--font);
+  letter-spacing: .005em;
+  color: rgb(253 250 243 / .84);
+  text-wrap: balance;
+}
+
+.ha-hero__cta{
+  justify-content: center;
+  margin-top: .5rem;
+}
+
+.ha-hero__btn{
+  padding: 1.1rem 2.15rem;
+  font-size: .75rem;
+}
+
+/* Subtle cinematic settle + staggered editorial entrance */
+@keyframes ha-zoom{
+  from{ transform: scale(1.06); }
+  to{ transform: scale(1); }
+}
+@keyframes ha-rise{
+  from{ opacity: 0; transform: translateY(18px); }
+  to{ opacity: 1; transform: none; }
+}
+html.motion .ha-hero__img{ animation: ha-zoom 1.8s var(--ease) both; }
+html.motion .ha-hero__l1,
+html.motion .ha-hero h1 em,
+html.motion .ha-hero__sub,
+html.motion .ha-hero__cta{
   animation: ha-rise .9s var(--ease) var(--ha-d, 0s) both;
 }
-html.motion .ha-hero__l1{ --ha-d: .28s; }
-html.motion .ha-hero h1 em{ --ha-d: .44s; }
-html.motion .ha-hero__sub{ --ha-d: .62s; }
-html.motion .ha-hero__cta{ --ha-d: .76s; }
-html.motion .ha-strip{ --ha-d: 1s; }
+html.motion .ha-hero__l1{ --ha-d: .18s; }
+html.motion .ha-hero h1 em{ --ha-d: .34s; }
+html.motion .ha-hero__sub{ --ha-d: .5s; }
+html.motion .ha-hero__cta{ --ha-d: .66s; }
 
 /* ---------- vignette strip (logo-strip shape, spec 2.4) ---------- */
 .ha-strip-wrap{ position: relative; z-index: 3; margin-top: calc(-1 * clamp(2.75rem, 6vw, 3.5rem)); }
@@ -1231,20 +1720,41 @@ html.motion .hc-faq__item.is-closing .hc-faq__a{ grid-template-rows: 0fr; }
 /* ---------- Final CTA: photographic band, hard cut from the FAQ, soft blurred glow ---------- */
 .hc-start{ border-top: 0; overflow: hidden; padding-block: clamp(5rem, 13vw, 9.5rem); }
 /* Same painting as the hero (src/assets/hero.jpg). The text sits on the left, so the scrim is heavier there. */
-.photo.hc-start{
+.photo.hc-start {
   background-image:
-    linear-gradient(90deg, color-mix(in oklch, var(--photo-ink) 70.2%, transparent) 0%, color-mix(in oklch, var(--photo-ink) 45.1%, transparent) 50%, color-mix(in oklch, var(--photo-ink) 14.9%, transparent) 100%),
-    linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 40%, transparent), color-mix(in oklch, var(--photo-ink) 70.2%, transparent)),
-    url("../assets/hero.jpg");
+    linear-gradient(
+      90deg,
+      rgba(13, 10, 8, 0.86) 0%,
+      rgba(13, 10, 8, 0.62) 52%,
+      rgba(13, 10, 8, 0.34) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(13, 10, 8, 0.52),
+      rgba(13, 10, 8, 0.78)
+    ),
+    url("../assets/hero.webp");
+  background-size: cover;
   background-position: center 55%;
 }
-/* Phones (11 Nov 2026): the same painting at a smaller file size (106 KB instead of 345 KB). */
-@media (max-width: 699px){
-  .photo.hc-start{
+
+@media (max-width: 699px) {
+  .photo.hc-start {
     background-image:
-    linear-gradient(90deg, color-mix(in oklch, var(--photo-ink) 70.2%, transparent) 0%, color-mix(in oklch, var(--photo-ink) 45.1%, transparent) 50%, color-mix(in oklch, var(--photo-ink) 14.9%, transparent) 100%),
-    linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 40%, transparent), color-mix(in oklch, var(--photo-ink) 70.2%, transparent)),
-    url("../assets/hero-phone.webp");
+      linear-gradient(
+        90deg,
+        rgba(13, 10, 8, 0.86) 0%,
+        rgba(13, 10, 8, 0.68) 55%,
+        rgba(13, 10, 8, 0.48) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(13, 10, 8, 0.55),
+        rgba(13, 10, 8, 0.82)
+      ),
+      url("../assets/hero.webp");
+    background-size: cover;
+    background-position: center 50%;
   }
 }
 .section + .hc-start{ border-top: 0; }

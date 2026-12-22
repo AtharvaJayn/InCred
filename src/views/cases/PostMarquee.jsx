@@ -1,162 +1,222 @@
-import { useState } from "react";
-import { ArrowUpRight, BarChart3, FileText } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { cases } from "./caseData";
-import "./cases.css";
 
-// Scrolling strip of real post & analytics screenshots from every case study.
-// Shown on Home right after "Try us" (both PC & mobile).
-const POSTS = cases.flatMap((c) =>
-  (c.posts || [])
-    .filter((p) => p.image)
-    .map((p) => ({
-      ...p,
+// Format concise executive metric chip from each client's lead result
+function formatMetricChip(result) {
+  if (!result?.value) return null;
+  const val = String(result.value).trim();
+  const label = String(result.label || "");
+  if (val === "51,000") return "51K+";
+  if (/discovery-call leads/i.test(label)) return `${val} leads/wk`;
+  if (/reactions/i.test(label)) return `${val} reactions`;
+  return val;
+}
+
+// Exactly 1 standout post per distinct client from caseData.js
+const POSTS = cases
+  .map((c) => {
+    const validPosts = (c.posts || []).filter((p) => p.image);
+    if (!validPosts.length) return null;
+    // Prefer a high-signal analytics/milestone proof image when present, else lead post
+    const featured =
+      validPosts.find((p) => /470k|51k|viral|impressions/i.test(p.title)) ||
+      validPosts[0];
+    return {
+      ...featured,
       slug: c.slug,
       client: c.client,
-    }))
-);
+      metricChip: formatMetricChip(c.results?.[0]),
+    };
+  })
+  .filter(Boolean);
 
-const ANALYTICS =
-  /analytics|performance|growth|evidence|reach|inbound|impressions/i;
+// 0.35 = leading 35% peeks in from the right before scrolling begins
+const INITIAL_RIGHT_PEEK = 0.35;
+// Smooth exponential damping factor (prevents stepped mouse-wheel jitter)
+const LERP_FACTOR = 0.09;
 
-function PostCard({ post, n, dup }) {
-  const analytics = ANALYTICS.test(post.title);
-
+function PostCard({ post }) {
   return (
-    <a
-      href={`#case-study/${post.slug}`}
-      tabIndex={dup ? -1 : undefined}
-      className="group relative flex w-[80vw] max-w-[310px] shrink-0 flex-col overflow-hidden rounded-[22px] border border-[var(--accent-deep)]/12 bg-white shadow-[0_10px_28px_color-mix(in_oklch,var(--accent-deep)_7%,transparent)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[var(--accent)]/45 hover:shadow-[0_22px_48px_color-mix(in_oklch,var(--accent-deep)_15%,transparent)] active:scale-[0.985] sm:w-[335px] sm:max-w-none md:w-[365px]"
-    >
-      {/* Top accent hairline: warm gold for performance proof, brand navy for editorial posts */}
-      <span
-        aria-hidden="true"
-        className={`block h-[3px] w-full ${
-          analytics
-            ? "bg-gradient-to-r from-[var(--pop)] via-[var(--gold)] to-[var(--pop-ink)]"
-            : "bg-gradient-to-r from-[var(--accent-deep)] via-[var(--accent)] to-[var(--accent-tint)]"
-        }`}
-      />
-
-      {/* Card meta header */}
-      <span className="flex items-center justify-between gap-2 px-4 pb-2.5 pt-3.5">
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[.12em] ${
-            analytics
-              ? "bg-[var(--pop-soft)] text-[var(--pop-ink)]"
-              : "bg-[var(--accent-soft)] text-[var(--accent)]"
-          }`}
-        >
-          {analytics ? <BarChart3 size={11} /> : <FileText size={11} />}
-          {analytics ? "Performance Proof" : "Editorial Post"}
-        </span>
-
-        <span className="truncate font-mono text-[11px] font-bold text-[var(--muted)]">
-          {String(n).padStart(2, "0")} · {post.client}
-        </span>
-      </span>
-
-      {/* Framed screenshot stage (16:10, uncropped) */}
-      <span className="mx-3.5 block overflow-hidden rounded-[14px] border border-[var(--accent-deep)]/10 bg-gradient-to-br from-[var(--accent-soft)]/70 via-[var(--bg)] to-[var(--pop-soft)]/45 p-2">
-        <span className="block aspect-[16/10] w-full overflow-hidden rounded-[10px] bg-white shadow-[0_2px_10px_color-mix(in_oklch,var(--accent-deep)_6%,transparent)]">
+    <a href={`#case-study/${post.slug}`} className="om-card">
+      {/* Clean uncropped post / analytics preview with zero overlaid labels */}
+      <div className="om-media">
+        <div className="om-media__img-wrap">
           <img
             src={post.image}
-            alt={dup ? "" : post.title}
+            alt={post.title}
             loading="lazy"
-            className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+            decoding="async"
+            className="om-media__img"
           />
-        </span>
-      </span>
+        </div>
+      </div>
 
-      {/* Title, concise caption & action footer */}
-      <span className="flex flex-1 flex-col justify-between px-4 pb-4 pt-3.5">
-        <span>
-          <span className="block font-display text-[1.15rem] font-semibold leading-snug tracking-[-.025em] text-[var(--accent-deep)] transition-colors group-hover:text-[var(--accent)] md:text-[1.22rem]">
-            {post.title}
-          </span>
-          <span className="mt-1.5 line-clamp-2 block text-[13.5px] leading-[1.5] text-[var(--muted)] md:text-[14px]">
-            {post.caption}
-          </span>
-        </span>
+      {/* Compact editorial title + metric chip + distinct client footer */}
+      <div className="om-body">
+        <div className="om-metric-row">
+          <h3 className="om-metric">{post.title}</h3>
+          {post.metricChip ? (
+            <span className="om-stat-chip">{post.metricChip}</span>
+          ) : null}
+        </div>
 
-        <span className="mt-4 flex items-center justify-between border-t border-[var(--accent-deep)]/10 pt-3">
-          <span className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[var(--accent)] transition-colors group-hover:text-[var(--accent-deep)]">
-            Read case study
+        <div className="om-foot">
+          <span className="om-client">{post.client}</span>
+          <span className="om-pill">
+            Explore
+            <ArrowRight size={12} aria-hidden="true" />
           </span>
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-deep)] transition-all duration-300 group-hover:bg-[var(--accent-deep)] group-hover:text-white">
-            <ArrowUpRight
-              size={15}
-              className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </span>
-        </span>
-      </span>
+        </div>
+      </div>
     </a>
   );
 }
 
 export default function PostMarquee() {
-  const [isPaused, setIsPaused] = useState(false);
+  const stageRef = useRef(null);
+  const trackRef = useRef(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
-  // Duplicate track so shifting by -50% loops seamlessly
-  const track = [...POSTS, ...POSTS];
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(mq.matches);
+    sync();
+    if (mq.addEventListener) mq.addEventListener("change", sync);
+    else mq.addListener(sync);
+    return () => {
+      if (mq.removeEventListener) mq.removeEventListener("change", sync);
+      else mq.removeListener(sync);
+    };
+  }, []);
+
+  // Pure scroll-scrubbed horizontal glide (zero movement when idle)
+  useEffect(() => {
+    const stageEl = stageRef.current;
+    const trackEl = trackRef.current;
+    if (!stageEl || !trackEl) return undefined;
+
+    if (reducedMotion) {
+      trackEl.style.transform = "";
+      return undefined;
+    }
+
+    let vw = window.innerWidth || 1280;
+    let vh = window.innerHeight || 800;
+    let trackWidth = trackEl.scrollWidth || vw;
+    let startX = vw * (1 - INITIAL_RIGHT_PEEK);
+    let currentX = startX;
+    let targetX = startX;
+    let rafId = 0;
+    let lastTime = 0;
+
+    const computeTarget = () => {
+      const rect = stageEl.getBoundingClientRect();
+      // Starts gliding as soon as cards enter from the bottom; finishes smoothly as they exit top
+      const startY = vh * 0.94;
+      const endY = -rect.height * 0.65;
+      const verticalSpan = Math.max(1, startY - endY);
+      const rawProgress = (startY - rect.top) / verticalSpan;
+      const progress = Math.max(0, Math.min(1, rawProgress));
+
+      // Glide cleanly so the 6th client card lands comfortably inside the right margin
+      const rightMargin = Math.min(64, vw * 0.06);
+      const endX = Math.min(vw * 0.08, vw - trackWidth - rightMargin);
+      const travel = Math.max(0, startX - endX);
+
+      return startX - progress * travel;
+    };
+
+    const applyTransform = (x) => {
+      trackEl.style.transform = `translate3d(${x.toFixed(3)}px, 0, 0)`;
+    };
+
+    const measure = () => {
+      vw = window.innerWidth || 1280;
+      vh = window.innerHeight || 800;
+      trackWidth = trackEl.scrollWidth || vw;
+      startX = vw * (1 - INITIAL_RIGHT_PEEK);
+      targetX = computeTarget();
+      currentX = targetX;
+      applyTransform(currentX);
+    };
+
+    const tick = (now) => {
+      const dt = lastTime ? Math.min(40, Math.max(4, now - lastTime)) : 16.6667;
+      lastTime = now;
+      const dtNorm = dt / 16.6667;
+
+      const ease = 1 - Math.pow(1 - LERP_FACTOR, dtNorm);
+      currentX += (targetX - currentX) * ease;
+
+      if (Math.abs(targetX - currentX) < 0.08) {
+        currentX = targetX;
+        applyTransform(currentX);
+        rafId = 0;
+        lastTime = 0;
+        return;
+      }
+
+      applyTransform(currentX);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (!rafId) {
+        lastTime = 0;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const onScroll = () => {
+      targetX = computeTarget();
+      startLoop();
+    };
+
+    const ro =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (ro) ro.observe(trackEl);
+
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
+      if (ro) ro.disconnect();
+      trackEl.style.transform = "";
+    };
+  }, [reducedMotion]);
 
   return (
-    <div className="csx">
-      <section
-        aria-label="Selected client posts and campaign proof"
-        className="relative overflow-hidden bg-[var(--bg)] py-12 md:py-16"
-      >
-        {/* Section Heading */}
-        <div className="mx-auto max-w-[1200px] px-5 md:px-10">
-          <p className="text-xs font-extrabold uppercase tracking-[.22em] text-[var(--pop-ink)]">
-            Proof in the feed
-          </p>
-          <h2
-            className="mt-2 text-[1.9rem] font-normal leading-[1.12] tracking-[-.03em] text-[var(--ink)] sm:text-[2.25rem] md:text-[2.6rem]"
-            style={{ fontFamily: "var(--serif)" }}
-          >
-            Posts that turned expertise into inbound.
-          </h2>
+    <section aria-labelledby="om-heading" className="om-band">
+      <div className="wrap">
+        <div className="om-head">
+          <div className="om-head__copy">
+            <span className="eyebrow">Proof in the feed</span>
+            <h2 id="om-heading" className="om-head__title">
+              What our clients have achieved <em>with us.</em>
+            </h2>
+          </div>
         </div>
+      </div>
 
-        {/* Full-bleed horizontal scrolling track */}
+      <div ref={stageRef} className="om-stage">
+        <div className="om-fade om-fade--left" aria-hidden="true" />
+        <div className="om-fade om-fade--right" aria-hidden="true" />
+
         <div
-          className="relative mt-7 md:mt-9"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onTouchStart={() => setIsPaused(true)}
-          onTouchEnd={() => setIsPaused(false)}
-          onTouchCancel={() => setIsPaused(false)}
+          className={`om-viewport${reducedMotion ? " om-viewport--static" : ""}`}
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[var(--bg)] to-transparent md:w-28"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[var(--bg)] to-transparent md:w-28"
-          />
-
-          <div
-            className="csx-marquee flex w-max gap-4 px-3 py-3 md:gap-5"
-            style={{ animationPlayState: isPaused ? "paused" : "running" }}
-          >
-            {track.map((post, i) => (
-              <div
-                key={`${post.slug}-${i}`}
-                aria-hidden={i >= POSTS.length || undefined}
-                className="contents"
-              >
-                <PostCard
-                  post={post}
-                  n={(i % POSTS.length) + 1}
-                  dup={i >= POSTS.length}
-                />
-              </div>
+          <div ref={trackRef} className="om-track">
+            {POSTS.map((post) => (
+              <PostCard key={post.slug} post={post} />
             ))}
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

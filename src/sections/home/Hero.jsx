@@ -1,36 +1,35 @@
-import { useEffect, useRef } from "react";
-import { enabled } from "../../lib/motion";
+import CallButton from "../../components/CallButton";
 
-// data-photo-hi: URL of the licensed hero photo, loaded after window load and swapped in as --photo-img.
-// Empty until the licensed file exists. Never a hotlinked image. Skipped for reduced motion / data saver.
-const PHOTO_HI = "";
+// Hero artwork: save "Dreamy Classical Bust in a Golden Gallery.png" as public/hero-bust.png
+const HERO_IMAGE = "/hero-bust.webp";
 
 export default function Hero() {
-  const heroRef = useRef(null);
-  useEffect(() => {
-    const hero = heroRef.current;
-    let cancelled = false;
-    const upgrade = () => {
-      const url = (hero.getAttribute("data-photo-hi") || "").trim();
-      const conn = navigator.connection || {};
-      if (!url || !enabled || conn.saveData) return;
-      const img = new Image();
-      img.onload = () => { if (!cancelled) hero.style.setProperty("--photo-img", "url(" + JSON.stringify(url) + ")"); };
-      img.src = url;
-    };
-    if (document.readyState === "complete") upgrade(); else window.addEventListener("load", upgrade);
-    return () => { cancelled = true; window.removeEventListener("load", upgrade); };
-  }, []);
   return (
-    <>
-    <section className="hero photo on-photo ha-hero" id="top" data-photo-hi={PHOTO_HI} ref={heroRef}>
+    <section className="hero photo on-photo ha-hero" id="top">
+      <div className="ha-hero__bg" aria-hidden="true">
+        <img
+          className="ha-hero__img"
+          src={HERO_IMAGE}
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+        />
+      </div>
+
       <div className="wrap ha-hero__inner">
-        <h1><span className="ha-hero__l1">You’re working in Tax, Finance or Tech.</span>{" "}<em>You wish to create your personal brand.</em></h1>
-        <p className="ha-hero__sub">But agencies don’t understand the depth of your work.</p>
-        {/* REMOVED (6 Nov 2026): the hero buttons. To restore, put this line back:
-            <div className="cluster ha-hero__cta"><a className="btn btn--cream" href="#audit">Get a free profile audit</a>{" "}<a className="textlink" href="#pricing">or see pricing →</a></div> */}
+        <h1>
+          <span className="ha-hero__l1">You have the expertise.</span>
+          <em>We make it visible.</em>
+        </h1>
+        <p className="ha-hero__sub">
+          Strategic LinkedIn personal branding for leaders in Tax, Finance and Technology
+        </p>
+        <div className="cluster ha-hero__cta">
+          <CallButton className="callbtn--gold ha-hero__btn" booking>
+            Book a call
+          </CallButton>
+        </div>
       </div>
     </section>
-    </>
   );
 }

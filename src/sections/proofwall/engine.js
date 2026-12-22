@@ -1,318 +1,450 @@
-// The Proof Wall's imperative side: turns scroll (and, for filters and the viewer, time) into build progress P,
-// writes each tile's reveal as a CSS variable (diffed, no React renders per frame) and drives the particle layer.
-// Phases:  'build'   scroll-driven, scrubbable both ways; auto-completes if the visitor stops mid-way
-//          'settled' the wall is plain images: canvas hidden, render loop stopped, spotlight + hover on
-//          'anim'    a time-based transition (filter dissolve/rebuild, viewer shatter)
-import { whileVisible } from '../../lib/motion.js';
-import { revealAt, DUR, JIT } from './layout.js';
+import { revealAt } from './layout.js';
 import { TIER } from './tiers.js';
 import { readParticleColors } from './colors.js';
 
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const easeOut = (k) => 1 - Math.pow(1 - k, 3);
-const easeIn = (k) => k * k * k;
-const easeInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-const BUILD_SHARE = 0.7;   // the build uses the first 70% of the pinned scroll; the rest holds the finished wall
+export function createEngine(sectionEl, { tier = 'full', onTier } = {}) {
+  const trackEl = sectionEl.querySelector('.pw-track');
+  const pinEl = sectionEl.querySelector('.pw-pin');
+  const canvas = sectionEl.querySelector('.pw-canvas');
+  const countEl = sectionEl.querySelector('[data-pw-count]');
 
-export function createEngine(sec, { tier, theme, onTier }) {
-  const track = sec.querySelector('.pw-track');
-  const pin = sec.querySelector('.pw-pin');
-  const canvas = sec.querySelector('.pw-canvas');
-  const countEl = sec.querySelector('[data-pw-count]');
-  const st = {
-    tier, theme, live: false, phase: 'settled', P: 1, total: 0,
-    tiles: [], els: new Map(), wall: null, offset: { x: 0, y: 0 },
-    layer: null, loading: null, images: new Map(), imagesReady: false, items: [],
-    raf: 0, auto: null, anim: null, idle: 0, shatter: null, geomKey: '', geom: null, pendingBuild: false,
-    shown: new Map(), landed: new Map(), count: -1, fps: { n: 0, sum: 0, last: 0 }, dead: false,
-  };
+  let currentTier = tier;
+  let live = false;
+  let wallEl = null;
+  let tiles = [];
+  let totalCount = 0;
 
-  // ---------- tiles ----------
-  // --r: the real image (0..1). --l: the tile's paper (its average colour) filling in as its particles land,
-  // so the pixels assemble on the screenshot's own background instead of on the dark wall.
-  const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
-  function applyReveal(P) {
-    let count = 0;
-    for (const t of st.tiles) {
-      let r, l;
-      if (st.shatter) {
-        r = t.id === st.shatter.id ? revealAt(st.shatter.delay, P, st.shatter.jit, st.shatter.dur) : 1;
-        l = r;
-      } else {
-        r = revealAt(t.delay, P);
-        l = Math.max(r, smooth((P - (t.delay + DUR * 0.55)) / (JIT + DUR * 0.45 + 0.02)));
+  let layer = null;
+  let loadingLayer = null;
+  let geometryReady = false;
+  let imagesPreloaded = false;
+  let preloadItemsCache = [];
+  const images = new Map();
+
+  let targetP = 0;
+  let smoothP = 0;
+  let inRange = false;
+  let busy = false;
+  let destroyed = false;
+  let rafId = 0;
+
+  function stopAnim() {
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  function setCount(n) {
+    if (countEl) countEl.textContent = String(Math.max(0, Math.round(n)));
+  }
+
+  function tilePairs() {
+    if (!wallEl) return [];
+    const map = new Map();
+    wallEl.querySelectorAll('.pw-tile').forEach((el) => {
+      map.set(el.dataset.id, el);
+    });
+    return tiles.map((t) => ({ tile: t, el: map.get(t.id) })).filter((x) => x.el);
+  }
+
+  function applyProgressToTiles(P) {
+    const pairs = tilePairs();
+    let landed = 0;
+
+    for (let i = 0; i < pairs.length; i++) {
+      const { tile, el } = pairs[i];
+      const r = revealAt(tile.delay, P);
+      el.style.setProperty('--r', r.toFixed(3));
+      el.style.setProperty('--l', r > 0.01 ? r.toFixed(3) : '0');
+      if (r >= 0.96) {
+        if (!el.classList.contains('is-lit')) el.classList.add('is-lit');
+        landed++;
+      } else if (r < 0.12) {
+        el.classList.remove('is-lit');
       }
-      r = Math.round(r * 100) / 100; l = Math.round(l * 50) / 50;
-      if (r >= 0.6) count++;
-      const el = st.els.get(t.id);
-      if (!el) continue;
-      if (st.landed.get(t.id) !== l) { st.landed.set(t.id, l); el.style.setProperty('--l', l); }
-      if (st.shown.get(t.id) === r) continue;
-      st.shown.set(t.id, r);
-      el.style.setProperty('--r', r);
-      if (r >= 0.98) el.classList.add('is-lit'); else if (r < 0.3) el.classList.remove('is-lit');
     }
-    // the counter shows results, not tiles: on phones some sit behind "+N more"
-    const shown = st.tiles.length ? Math.round((count / st.tiles.length) * st.total) : 0;
-    if (countEl && shown !== st.count && !st.shatter) { st.count = shown; countEl.textContent = shown; }
+
+    const displayCount =
+      P >= 0.995
+        ? totalCount
+        : P <= 0.005
+          ? 0
+          : Math.min(totalCount, Math.max(Math.round(totalCount * Math.min(1, P)), landed));
+    setCount(displayCount);
   }
 
-  // ---------- particle layer ----------
-  function measure() {
-    if (!st.wall) return;
-    const c = canvas.getBoundingClientRect(), w = st.wall.getBoundingClientRect();
-    st.offset = { x: w.left - c.left, y: w.top - c.top };
-    if (st.layer) st.layer.resize(pin.clientWidth, pin.clientHeight, TIER[st.tier === 'lite' ? 'lite' : 'full'].maxDpr);
+  function applySettledStatic() {
+    if (!wallEl) return;
+    wallEl.querySelectorAll('.pw-tile').forEach((el) => {
+      el.style.setProperty('--r', '1');
+      el.style.setProperty('--l', '1');
+    });
+    setCount(totalCount);
+    sectionEl.classList.add('is-settled');
+    sectionEl.classList.remove('is-busy');
+    if (canvas) canvas.classList.remove('is-on');
   }
 
-  function ensureGeometry() {
-    if (!st.layer || !st.imagesReady || !st.tiles.length) return false;
-    const key = st.tiles.map((t) => t.id + ':' + Math.round(t.x) + ',' + Math.round(t.y) + ',' + Math.round(t.w)).join('|') + st.tier;
-    if (key !== st.geomKey) {
-      st.layer.buildWall(st.tiles, st.images, st.offset, TIER[st.tier === 'lite' ? 'lite' : 'full'].particles);
-      st.geomKey = key;
-      st.geom = 'wall';
+  function preloadImages(items) {
+    if (imagesPreloaded || !items.length) return;
+    imagesPreloaded = true;
+    let remaining = items.length;
+
+    const onOneDone = () => {
+      remaining--;
+      // Re-sample particle colors once thumbnails finish decoding (if still mid-build or before build)
+      if (remaining === 0 && !destroyed && layer && !layer.lost && live && !busy && smoothP < 0.98) {
+        rebuildGeometry();
+        if (smoothP > 0.002) {
+          layer.setProgress(smoothP);
+          layer.render();
+        }
+      }
+    };
+
+    for (const it of items) {
+      if (images.has(it.id)) {
+        remaining--;
+        continue;
+      }
+      const img = new Image();
+      img.decoding = 'async';
+      img.addEventListener('load', onOneDone, { once: true });
+      img.addEventListener('error', onOneDone, { once: true });
+      img.src = it.src;
+      images.set(it.id, img);
     }
+  }
+
+  async function ensureLayer() {
+    if (destroyed || !live || !canvas || currentTier === 'static') return null;
+    if (layer && !layer.lost) return layer;
+    if (layer && layer.lost) {
+      layer.dispose();
+      layer = null;
+    }
+    if (!loadingLayer) {
+      loadingLayer = import('./particles.js')
+        .then((mod) => {
+          if (destroyed || !canvas) return null;
+          const colors = readParticleColors(sectionEl);
+          const created = mod.default(canvas, {
+            tier: currentTier,
+            theme: 'dark',
+            colors,
+          });
+          layer = created;
+          geometryReady = false;
+          return created;
+        })
+        .catch(() => {
+          currentTier = 'static';
+          if (onTier) onTier('static');
+          return null;
+        })
+        .finally(() => {
+          loadingLayer = null;
+        });
+    }
+    return loadingLayer;
+  }
+
+  function syncCanvasSize(activeLayer) {
+    if (!activeLayer || !canvas) return null;
+    const cr = canvas.getBoundingClientRect();
+    if (cr.width < 2 || cr.height < 2) return null;
+    const cfg = TIER[currentTier] || TIER.lite;
+    activeLayer.resize(cr.width, cr.height, cfg.maxDpr);
+    return cr;
+  }
+
+  function rebuildGeometry() {
+    if (!layer || layer.lost || !wallEl || !tiles.length) return false;
+    const cr = syncCanvasSize(layer);
+    if (!cr) return false;
+    const wr = wallEl.getBoundingClientRect();
+    const offset = { x: wr.left - cr.left, y: wr.top - cr.top };
+    const cfg = TIER[currentTier] || TIER.lite;
+    layer.setTheme('dark', readParticleColors(sectionEl));
+    layer.buildWall(tiles, images, offset, cfg.particles);
+    geometryReady = true;
     return true;
   }
 
-  function loadLayer() {
-    if (st.layer || st.loading || !st.live || st.tier === 'static') return;
-    st.loading = import('./particles.js').then((m) => {
-      st.loading = null;
-      if (st.dead || !st.live || st.layer) return;
-      st.layer = m.default(canvas, { tier: st.tier, theme: st.theme, colors: readParticleColors(sec) });
-      measure();
-      if (st.phase === 'build') { ensureGeometry(); kick(); }
-    }).catch(() => { st.loading = null; /* no particles: the tiles still fade in on the same timing */ });
+  // Scroll progress: stays at 0 until the grid is 100% visible & pinned, then smoothly scrubs 0 -> 1.04
+  function readScrollTarget() {
+    if (!trackEl || !pinEl) return 0;
+    const stickyTop = parseFloat(getComputedStyle(pinEl).top) || 0;
+    const trackRect = trackEl.getBoundingClientRect();
+    const runway = Math.max(1, trackEl.offsetHeight - pinEl.offsetHeight);
+    const scrolled = stickyTop - trackRect.top;
+
+    // Grid not yet fully arrived at top -> keep clean empty mosaic frames visible (P = 0)
+    if (scrolled <= 0) return 0;
+    // Past the pinned runway -> fully settled
+    if (scrolled >= runway) return 1.04;
+
+    // 4% arrival hold -> 88% smooth scroll-driven build -> 8% settled breathing room before unpin
+    const leadIn = runway * 0.04;
+    const activeSpan = Math.max(1, runway * 0.88);
+    const norm = Math.max(0, Math.min(1, (scrolled - leadIn) / activeSpan));
+    return norm * 1.04;
   }
 
-  function dropLayer() {
-    if (!st.layer || st.phase === 'anim') return;
-    st.layer.dispose();
-    st.layer = null; st.geomKey = ''; st.geom = null;
+  function tickScroll() {
+    rafId = 0;
+    if (destroyed || busy || !live || currentTier === 'static') return;
+
+    const diff = targetP - smoothP;
+    if (Math.abs(diff) < 0.0012) {
+      smoothP = targetP;
+    } else {
+      // Silky exponential smoothing so wheel ticks feel slow and fluid
+      smoothP += diff * 0.14;
+    }
+
+    if (layer && !layer.lost) {
+      if (!geometryReady && tiles.length) rebuildGeometry();
+
+      if (smoothP > 0.002 && smoothP < 1.03) {
+        if (canvas && !canvas.classList.contains('is-on')) canvas.classList.add('is-on');
+        layer.setProgress(smoothP);
+        layer.render();
+      } else {
+        layer.clear();
+        if (canvas) canvas.classList.remove('is-on');
+      }
+    }
+
+    applyProgressToTiles(smoothP);
+
+    if (smoothP >= 0.995) {
+      sectionEl.classList.add('is-settled');
+    } else if (smoothP < 0.95) {
+      sectionEl.classList.remove('is-settled');
+    }
+
+    if (Math.abs(targetP - smoothP) >= 0.0012 && inRange && !document.hidden) {
+      rafId = window.requestAnimationFrame(tickScroll);
+    }
   }
 
-  function preload() {
-    if (st.imagesReady || st.preloading) return;
-    st.preloading = Promise.all(st.items.map((it) => new Promise((done) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = img.onerror = () => done();
-      img.src = it.src;
-      st.images.set(it.id, img);
-    }))).then(() => {
-      st.imagesReady = true;
-      if (st.phase === 'build' && ensureGeometry()) kick();
+  function syncFromScroll({ immediate = false } = {}) {
+    if (destroyed || busy || !live || currentTier === 'static') return;
+    targetP = readScrollTarget();
+    if (immediate) smoothP = targetP;
+    if (!rafId && (inRange || immediate)) {
+      rafId = window.requestAnimationFrame(tickScroll);
+    }
+  }
+
+  // Smooth dissolve & particle rebuild when switching category filters
+  async function transition(applyFilter) {
+    if (destroyed) return;
+    if (!live || currentTier === 'static') {
+      applyFilter();
+      return;
+    }
+
+    stopAnim();
+    busy = true;
+    sectionEl.classList.add('is-busy');
+    sectionEl.classList.remove('is-settled');
+
+    const activeLayer = await ensureLayer();
+    if (destroyed) return;
+
+    const canDissolve =
+      activeLayer && !activeLayer.lost && wallEl && tiles.length && smoothP > 0.2;
+
+    if (canDissolve) {
+      rebuildGeometry();
+      if (canvas) canvas.classList.add('is-on');
+      const startP = Math.min(1.02, smoothP);
+      const dissolveMs = 280;
+      const t0 = performance.now();
+
+      await new Promise((resolve) => {
+        const step = (now) => {
+          if (destroyed) {
+            resolve();
+            return;
+          }
+          const u = Math.min(1, (now - t0) / dissolveMs);
+          const P = startP * (1 - u);
+          activeLayer.setProgress(P);
+          activeLayer.render();
+          applyProgressToTiles(P);
+          if (u < 1) {
+            rafId = window.requestAnimationFrame(step);
+          } else {
+            rafId = 0;
+            resolve();
+          }
+        };
+        rafId = window.requestAnimationFrame(step);
+      });
+    }
+
+    if (destroyed) return;
+    geometryReady = false;
+    applyFilter();
+
+    // Wait two frames for React to commit the newly filtered tile layout, then build them in
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(async () => {
+        if (destroyed) return;
+        const nextTarget = readScrollTarget();
+        const buildTo = Math.max(nextTarget, 1.04);
+        const lyr = await ensureLayer();
+
+        if (destroyed || !lyr || lyr.lost || !wallEl || !tiles.length) {
+          busy = false;
+          smoothP = buildTo;
+          targetP = buildTo;
+          sectionEl.classList.remove('is-busy');
+          applyProgressToTiles(buildTo);
+          if (buildTo >= 0.995) sectionEl.classList.add('is-settled');
+          return;
+        }
+
+        rebuildGeometry();
+        if (canvas) canvas.classList.add('is-on');
+        const buildMs = 920;
+        const t0 = performance.now();
+
+        const buildStep = (now) => {
+          if (destroyed) return;
+          const u = Math.min(1, (now - t0) / buildMs);
+          const eased = 1 - Math.pow(1 - u, 2.2);
+          const P = eased * buildTo;
+
+          lyr.setProgress(P);
+          lyr.render();
+          applyProgressToTiles(P);
+
+          if (u < 1) {
+            rafId = window.requestAnimationFrame(buildStep);
+          } else {
+            rafId = 0;
+            busy = false;
+            smoothP = buildTo;
+            targetP = readScrollTarget();
+            lyr.clear();
+            if (canvas) canvas.classList.remove('is-on');
+            sectionEl.classList.remove('is-busy');
+            if (smoothP >= 0.995) sectionEl.classList.add('is-settled');
+            else syncFromScroll();
+          }
+        };
+
+        rafId = window.requestAnimationFrame(buildStep);
+      });
     });
   }
 
-  function showCanvas(on) {
-    canvas.classList.toggle('is-on', on);
-    if (!on && st.layer) st.layer.clear();
-  }
+  const onScroll = () => {
+    if (!inRange) return;
+    syncFromScroll();
+  };
 
-  // ---------- frames ----------
-  function draw(P) {
-    applyReveal(P);
-    if (st.layer && st.geom && canvas.classList.contains('is-on')) {
-      st.layer.setProgress(P);
-      st.layer.render();
+  const onResize = () => {
+    geometryReady = false;
+    if (inRange) syncFromScroll({ immediate: true });
+  };
+
+  const onViewChange = (e) => {
+    if (e.detail?.view === 'home') {
+      geometryReady = false;
+      window.requestAnimationFrame(() => syncFromScroll({ immediate: true }));
     }
-  }
+  };
 
-  function watchFps(now) {
-    if (st.tier !== 'full') return;
-    const f = st.fps;
-    if (f.last) {
-      const dt = now - f.last;
-      if (dt < 200) { f.sum += dt; f.n++; }
-      if (f.n >= 45) {
-        if (f.sum / f.n > 28) {      // under ~36 fps: drop to the lighter version for the rest of the visit
-          st.tier = 'lite';
-          st.geomKey = '';
-          measure();
-          if (onTier) onTier('lite');
-        }
-        f.n = 0; f.sum = 0;
-      }
-    }
-    f.last = now;
-  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onResize, { passive: true });
+  document.addEventListener('viewchange', onViewChange);
 
-  function frame(now) {
-    st.raf = 0;
-    let more = false;
-    if (st.auto) {
-      const k = clamp((now - st.auto.t0) / st.auto.dur, 0, 1);
-      st.P = st.auto.from + (1 - st.auto.from) * easeOut(k);
-      if (k >= 1) { st.auto = null; settle(); return; }
-      more = true;
-    }
-    if (st.anim) {
-      const a = st.anim;
-      const k = clamp((now - a.t0) / a.dur, 0, 1);
-      st.P = a.from + (a.to - a.from) * a.ease(k);
-      if (k >= 1) { draw(st.P); st.anim = null; a.done(); return; }
-      more = true;
-    }
-    draw(st.P);
-    if (more) { watchFps(now); st.raf = requestAnimationFrame(frame); } else st.fps.last = 0;
-  }
-  function kick() { if (!st.raf) st.raf = requestAnimationFrame(frame); }
+  // Preload thumbnails & Three.js particle chunk ahead of arrival
+  const nearIO =
+    typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(
+          (entries) => {
+            inRange = entries[0]?.isIntersecting ?? false;
+            if (inRange) {
+              if (preloadItemsCache.length) preloadImages(preloadItemsCache);
+              if (live && currentTier !== 'static') {
+                ensureLayer().then(() => {
+                  if (!destroyed && inRange && !busy) {
+                    geometryReady = false;
+                    syncFromScroll({ immediate: false });
+                  }
+                });
+              }
+              sectionEl.classList.add('is-inview');
+              syncFromScroll();
+            } else {
+              stopAnim();
+            }
+          },
+          { rootMargin: '750px 0px' }
+        )
+      : null;
+  if (nearIO) nearIO.observe(sectionEl);
 
-  function settle() {
-    clearTimeout(st.idle);
-    st.auto = null; st.anim = null; st.shatter = null;
-    st.phase = 'settled'; st.P = 1;
-    applyReveal(1);
-    if (countEl) countEl.textContent = st.total;
-    sec.classList.add('is-settled');
-    sec.classList.remove('is-busy');
-    showCanvas(false);
-    if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
-  }
-
-  function resetBuild() {
-    st.phase = 'build'; st.P = 0; st.auto = null;
-    sec.classList.remove('is-settled', 'is-busy');
-    showCanvas(true);
-    applyReveal(0);
-  }
-
-  // ---------- scroll ----------
-  function trackProgress() {
-    const tr = track.getBoundingClientRect();
-    const top = parseFloat(getComputedStyle(pin).top) || 0;
-    const run = tr.height - pin.offsetHeight;
-    return run > 0 ? clamp((top - tr.top) / run, 0, 1) : 0;
-  }
-
-  function startAuto() {
-    if (st.phase !== 'build' || st.P <= 0.03 || st.P >= 1) return;
-    st.auto = { from: st.P, t0: performance.now(), dur: Math.max(380, (1 - st.P) * 1100) };
-    kick();
-  }
-
-  function onScroll() {
-    if (!st.live || st.dead) return;
-    if (st.phase !== 'build') return;
-    const target = clamp(trackProgress() / BUILD_SHARE, 0, 1);
-    if (st.auto) {
-      if (target < st.auto.from - 0.02) st.auto = null;    // scrolling back: hand control back to the scroll
-      else return;
-    }
-    st.P = target;
-    clearTimeout(st.idle);
-    if (target >= 1) { settle(); return; }
-    if (target > 0.03) st.idle = setTimeout(startAuto, 650);
-    kick();
-  }
-
-  // ---------- observers ----------
-  const offScroll = whileVisible(sec, onScroll, 300);
-  let nearIO = null;
-  if ('IntersectionObserver' in window) {
-    nearIO = new IntersectionObserver((entries) => {
-      const e = entries[0];
-      st.near = e.isIntersecting;
-      if (e.isIntersecting) { preload(); loadLayer(); }
-      else {
-        dropLayer();                                      // free the GPU while the section is far away
-        if (st.live && st.phase === 'settled' && e.boundingClientRect.top > 0) resetBuild();   // replay when coming back from above
-      }
-    }, { rootMargin: '120% 0px' });
-    nearIO.observe(sec);
-  } else { preload(); }
-  // plain version: the tiles fade in once, the first time the wall is on screen
-  let inIO = null;
-  if ('IntersectionObserver' in window) {
-    inIO = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) { sec.classList.add('is-inview'); inIO.disconnect(); }
-    }, { threshold: 0.12 });
-    inIO.observe(sec);
-  } else sec.classList.add('is-inview');
-  sec.classList.add('is-settled');   // until the pinned scene switches on, the wall is simply there
-
-  // ---------- public ----------
   return {
-    setItems(items) { st.items = items; },
-
-    setLive(on) {
-      if (on === st.live) return;
-      st.live = on;
-      // 11 Nov 2026: the 3D particle code (three.js, ~530 KB) now waits until the wall is near the screen;
-      // before, switching the scene on at page load fetched it straight away. Was: resetBuild(); onScroll(); loadLayer();
-      if (on) { resetBuild(); onScroll(); if (st.near || !nearIO) loadLayer(); }
-      else { if (st.layer) { st.layer.dispose(); st.layer = null; st.geomKey = ''; st.geom = null; } settle(); }
+    setItems(list) {
+      preloadItemsCache = list || [];
+      if (inRange) preloadImages(preloadItemsCache);
     },
+    setLive(nextLive) {
+      live = Boolean(nextLive);
+      if (!live) {
+        stopAnim();
+        applySettledStatic();
+      } else {
+        geometryReady = false;
+        if (inRange) {
+          ensureLayer().then(() => {
+            if (!destroyed) syncFromScroll({ immediate: true });
+          });
+        }
+      }
+    },
+    setTheme() {
+      if (layer && !layer.lost) {
+        layer.setTheme('dark', readParticleColors(sectionEl));
+      }
+    },
+    setLayout(nextTiles, nextWallEl, nextTotal) {
+      tiles = nextTiles || [];
+      wallEl = nextWallEl;
+      totalCount = nextTotal || 0;
+      geometryReady = false;
 
-    setLayout(tiles, wall, total) {
-      st.tiles = tiles; st.wall = wall; st.total = total;
-      st.els = new Map([...wall.querySelectorAll('.pw-tile[data-id]')].map((el) => [el.dataset.id, el]));
-      st.shown = new Map(); st.landed = new Map(); st.count = -1;
-      measure();
-      if (st.pendingBuild) {                       // second half of a filter change: build the new layout in
-        st.pendingBuild = false;
-        if (ensureGeometry()) {
-          applyReveal(0);
-          st.anim = { from: 0, to: 1, dur: 1050, ease: easeOut, t0: performance.now(), done: settle };
-          kick();
-        } else settle();
+      if (!wallEl || !tiles.length) return;
+
+      if (!live || currentTier === 'static') {
+        applySettledStatic();
         return;
       }
-      if (st.phase === 'settled' || !st.live) { applyReveal(1); if (countEl) countEl.textContent = total; return; }
-      ensureGeometry();
-      draw(st.P);
+
+      if (!busy) {
+        syncFromScroll({ immediate: true });
+      }
     },
-
-    /** Dissolve the wall into particles, run `apply` (switch the filter), then build the new wall in. */
-    transition(apply) {
-      if (!st.live || !st.layer || st.layer.lost || st.phase !== 'settled' || !st.imagesReady) { apply(); return; }
-      if (!ensureGeometry()) { apply(); return; }
-      st.phase = 'anim';
-      sec.classList.add('is-busy');
-      showCanvas(true);
-      st.anim = { from: 1, to: 0, dur: 460, ease: easeIn, t0: performance.now(), done: () => { st.pendingBuild = true; apply(); } };
-      kick();
-    },
-
-    /** The open viewer image breaks into particles that fly back into tile `id`. Returns false if not possible. */
-    shatter(rect, img, id) {
-      const t = st.tiles.find((x) => x.id === id);
-      if (!t || !st.live || !st.layer || st.layer.lost || st.phase === 'anim' || !img || !img.naturalWidth) return false;
-      measure();
-      const c = canvas.getBoundingClientRect();
-      const from = { x: rect.left - c.left, y: rect.top - c.top, w: rect.width, h: rect.height };
-      const to = { x: st.offset.x + t.x, y: st.offset.y + t.y, w: t.w, h: t.h };
-      let timing;
-      try { timing = st.layer.buildShatter(img, from, to, TIER[st.tier === 'lite' ? 'lite' : 'full'].shatter); }
-      catch { return false; }
-      st.geomKey = ''; st.geom = 'shatter';     // the wall geometry is rebuilt next time it's needed
-      st.shatter = { id, ...timing };
-      st.phase = 'anim';
-      sec.classList.add('is-busy');
-      st.shown.delete(id); st.landed.delete(id);
-      showCanvas(true);
-      st.anim = { from: 0, to: 1, dur: 900, ease: easeInOut, t0: performance.now(), done: settle };
-      kick();
-      return true;
-    },
-
-    setTheme(theme) {
-      st.theme = theme;
-      if (st.layer) { st.layer.setTheme(theme, readParticleColors(sec)); if (st.phase !== 'settled') draw(st.P); }
-    },
-
-    remeasure() { measure(); st.geomKey = ''; if (st.phase === 'build') { ensureGeometry(); draw(st.P); } },
-
+    transition,
     destroy() {
-      st.dead = true;
-      offScroll(); if (nearIO) nearIO.disconnect(); if (inIO) inIO.disconnect();
-      clearTimeout(st.idle);
-      if (st.raf) cancelAnimationFrame(st.raf);
-      if (st.layer) { st.layer.dispose(); st.layer = null; }
-      sec.classList.remove('is-settled', 'is-busy', 'is-inview');
+      destroyed = true;
+      stopAnim();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('viewchange', onViewChange);
+      if (nearIO) nearIO.disconnect();
+      if (layer) {
+        layer.dispose();
+        layer = null;
+      }
     },
   };
 }

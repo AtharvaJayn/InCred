@@ -7,7 +7,7 @@ import /* useWordReveal, */ { RevealWords } from "../../hooks/useWordReveal";
 const QUOTE = "“Oh! It will be difficult to replicate my expertise.”";
 
 const CARDS = [
-  ["All we take is 120 minutes a month.", "One conversation about your work. We do the writing; you review and approve. Nothing goes live without your sign-off."],
+  ["All we take is 30 minutes/week.", "One conversation about your work. We do the writing; you review and approve. Nothing goes live without your sign-off."],
   ["We assign you a writer who is an expert in your field.", "Tax, finance or tech: your writer already speaks the language, so you never have to explain the basics."],
   ["We don’t force you to share your personal life.", "Your expertise is the content. No family photos, no oversharing, only what you are comfortable putting your name to."],
   ["We research. All content is 100% fact-checked.", "Every figure, section and ruling is checked against its source before a draft reaches you."],
@@ -19,7 +19,7 @@ const SHORT = [
   "Only what you are comfortable putting your name to.",
   "Every figure is checked against its source.",
 ];
-const STEPS = ["120 minutes a month", "A writer from your field", "No personal oversharing", "100% fact-checked"];
+const STEPS = ["30 minutes/week", "A writer from your field", "No personal oversharing", "100% fact-checked"];
 
 export default function Process() {
   const chapterRef = useRef(null);

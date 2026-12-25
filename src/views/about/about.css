@@ -1,312 +1,1160 @@
-/* ===== About (ab-): the "birth of authority" scene + the founder =====
-   The scene is a painting band, always dark like the site's other photo bands; its light and type use the --gold and --photo-ink tokens (colors.css).
-   The founder sections below use the site's own tokens, so they follow the palette and light/dark theme. */
+/* ==========================================================================
+   ABOUT PAGE — OBSIDIAN GLASS, BURNISHED-GOLD METRICS & CONTINUOUS FLOW
+   Strictly scoped to body[data-view="about"] & .view-about.
+   ========================================================================== */
 
-/* ---------- scene ---------- */
-.view-about > .ab-scene{ margin-top: calc(-1 * var(--nav-h)); }   /* under the transparent nav, like the home hero */
-.ab-scene{ position: relative; background: var(--photo-ink); color: var(--photo-ink); }
-.ab-stage{ position: relative; height: 100svh; min-height: 520px; overflow: hidden; isolation: isolate; }
-/* scrims: keep the clear nav legible at the top, the title legible at the bottom */
-.ab-stage::before, .ab-stage::after{ content: ""; position: absolute; left: 0; right: 0; z-index: 4; pointer-events: none; }
-.ab-stage::before{ top: 0; height: 22%; background: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 40%, transparent), transparent); }
-.ab-stage::after{ bottom: 0; height: 42%; background: linear-gradient(0deg, color-mix(in oklch, var(--photo-ink) 64%, transparent) 0%, color-mix(in oklch, var(--photo-ink) 26%, transparent) 45%, transparent); }
+body[data-view="about"] {
+  --nav-band: #0d0a08;
+  background-color: #0d0a08;
+}
 
-.ab-bg{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: brightness(1.14) saturate(.96); }
-/* The art box keeps the layers' 1672x941 canvas, scaled to cover the stage, so arms and light stay aligned. */
-.ab-art{
-  position: absolute; left: 50%; top: 50%; z-index: 1;
-  width: max(100%, calc(max(100svh, 520px) * 1672 / 941)); aspect-ratio: 1672 / 941;
+/* Fix white-on-white text selection across the dark About canvas */
+body[data-view="about"] ::selection,
+.view-about ::selection {
+  background: rgba(227, 165, 53, 0.9);
+  color: #0d0a08;
+  -webkit-text-fill-color: #0d0a08;
+}
+
+/* Inverted crisp obsidian highlight inside the burnished-gold metrics card */
+.view-about .ab-metrics ::selection {
+  background: #0d0a08;
+  color: #f5d89e;
+  -webkit-text-fill-color: #f5d89e;
+}
+
+body[data-view="about"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 46% at 24% 12%, rgba(227, 165, 53, 0.085), transparent 72%),
+    radial-gradient(ellipse 56% 48% at 84% 82%, rgba(184, 132, 32, 0.07), transparent 70%);
+}
+
+/* Fixed interactive 3D gold particle canvas (matches Home & #180-days) */
+.view-about > .ho-particles {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 1 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.view-about {
+  min-height: 100svh;
+  background: transparent !important;
+  color: #fdfaf3;
+  color-scheme: dark;
+  --bg: transparent;
+  --ink: #fdfaf3;
+  --muted: rgba(253, 250, 243, 0.8);
+  --line: rgba(255, 255, 255, 0.13);
+  --gold: #e3a535;
+  --gold-hi: #f5d89e;
+  --gold-lo: #b88420;
+  --pop: #e3a535;
+  --pop-ink: #f5d89e;
+  --accent: #e3a535;
+}
+
+.view-about .ab-canvas {
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: transparent !important;
+}
+
+.view-about .ab-canvas > section {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  border-top: 0;
+}
+
+/* ---------- SMOKED OBSIDIAN NAVBAR (MATCHES HOME & #180-DAYS) ---------- */
+body[data-view="about"] #site-nav.nav .nav__inner,
+body[data-view="about"][data-nav="solid"] #site-nav.nav .nav__inner {
+  color: #fdfaf3;
+  background-color: rgba(16, 13, 10, 0.78);
+  border: none;
+  box-shadow:
+    0 18px 42px -14px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body[data-view="about"] #site-nav.nav .nav__inner,
+  body[data-view="about"][data-nav="solid"] #site-nav.nav .nav__inner {
+    background-color: rgba(16, 13, 10, 0.64);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+  }
+}
+
+body[data-view="about"] #site-nav.nav .nav__brand { color: #fdfaf3; }
+body[data-view="about"] #site-nav.nav .nav__links a { color: rgba(253, 250, 243, 0.76); }
+body[data-view="about"] #site-nav.nav .nav__links a:hover,
+body[data-view="about"] #site-nav.nav .nav__links a.is-active { color: #fdfaf3; }
+body[data-view="about"] #site-nav.nav .nav__links a.is-active::after { background-color: #e3a535; }
+
+body[data-view="about"] #site-nav.nav .btn.callbtn.nav__cta {
+  --cb-bg: #fdfaf3;
+  --cb-fg: #0d0a08;
+  --cb-hover: #f5d89e;
+  background-color: var(--cb-bg);
+  color: var(--cb-fg);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55);
+}
+body[data-view="about"] #site-nav.nav .btn.callbtn.nav__cta:hover,
+body[data-view="about"] #site-nav.nav .btn.callbtn.nav__cta:focus-visible {
+  background-color: var(--cb-hover);
+  color: #0d0a08;
+}
+body[data-view="about"] #site-nav.nav .nav__toggle {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fdfaf3;
+}
+
+@media (max-width: 1179px) {
+  html.js body[data-view="about"] #site-nav.nav .nav__menu {
+    background-color: rgba(16, 13, 10, 0.9);
+    color: #fdfaf3;
+    border: none;
+    box-shadow:
+      0 26px 56px -14px rgba(0, 0, 0, 0.78),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html.js body[data-view="about"] #site-nav.nav .nav__menu {
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+    }
+  }
+  html.js body[data-view="about"] #site-nav.nav .nav__links a {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    color: rgba(253, 250, 243, 0.9);
+  }
+  html.js body[data-view="about"] #site-nav.nav .nav__links a.is-active {
+    color: #f5d89e;
+  }
+}
+
+/* ---------- SHARED TYPOGRAPHY & BUTTONS ---------- */
+.view-about .eyebrow {
+  font: 500 0.74rem/1.3 var(--font);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e3a535;
+}
+
+.view-about .ab-head {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 44rem;
+  margin-bottom: clamp(2rem, 4.5vw, 3.25rem);
+}
+
+.view-about .ab-head h2,
+.view-about .ab-close h2 {
+  font: 300 clamp(2rem, 3.6vw, 3rem)/1.1 var(--serif);
+  letter-spacing: -0.03em;
+  color: #fdfaf3;
+  margin: 0;
+}
+
+.view-about .ab-head h2 em,
+.view-about .ab-hero__title em,
+.view-about .ab-close h2 em {
+  font-style: italic;
+  color: #f5d89e;
+}
+
+.view-about .ab-head__lede {
+  font-size: clamp(1rem, 1.35vw, 1.12rem);
+  line-height: 1.65;
+  color: rgba(253, 250, 243, 0.84);
+  max-width: 52ch;
+  margin: 0;
+}
+
+.view-about .btn.callbtn--gold {
+  --cb-bg: #e3a535;
+  --cb-fg: #0d0a08;
+  --cb-hover: #f5d89e;
+  background: linear-gradient(135deg, #f5d99d 0%, #e3a535 55%, #cf9224 100%);
+  color: #0d0a08;
+  border: 1px solid rgba(255, 245, 214, 0.58);
+  box-shadow:
+    0 16px 38px -14px rgba(227, 165, 53, 0.42),
+    inset 0 1px 0 rgba(255, 252, 240, 0.72);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s var(--ease);
+}
+
+.view-about .btn.callbtn--gold:hover,
+.view-about .btn.callbtn--gold:focus-visible {
+  background: linear-gradient(135deg, #fbe8bc 0%, #ecc05e 55%, #dca132 100%);
+  color: #0d0a08;
+  transform: translateY(-2px);
+}
+
+.view-about .ab-linkedin-link {
+  color: #fdfaf3;
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(227, 165, 53, 0.48);
+  padding-bottom: 0.15rem;
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.view-about .ab-linkedin-link:hover {
+  color: #f5d89e;
+  border-bottom-color: #f5d89e;
+}
+
+/* ---------- 1. FOUNDER HERO ---------- */
+.view-about .ab-hero {
+  padding-top: calc(var(--nav-bottom, 5.5rem) + clamp(1.75rem, 4.5vw, 3.75rem));
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.view-about .ab-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(2rem, 5.5vw, 4.75rem);
+  align-items: center;
+}
+
+.view-about .ab-portrait {
+  margin: 0;
+  position: relative;
+}
+
+.view-about .ab-portrait__frame {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: rgba(255, 252, 245, 0.04);
+  border: 1px solid rgba(227, 165, 53, 0.36);
+  box-shadow:
+    0 30px 72px -26px rgba(0, 0, 0, 0.85),
+    0 0 54px -20px rgba(227, 165, 53, 0.24),
+    inset 0 1px 0 rgba(255, 248, 224, 0.24);
+}
+
+.view-about .ab-portrait__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 64%, rgba(13, 10, 8, 0.36) 100%);
+}
+
+.view-about .ab-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+}
+
+.view-about .ab-hero__copy {
+  display: grid;
+  gap: 1.15rem;
+  align-content: center;
+}
+
+.view-about .ab-hero__title {
+  margin: 0;
+  font: 300 clamp(2.3rem, 4.8vw, 3.85rem)/1.06 var(--serif);
+  letter-spacing: -0.03em;
+  color: #fdfaf3;
+}
+
+.view-about .ab-hero__lede {
+  margin: 0;
+  font-size: clamp(1rem, 1.45vw, 1.16rem);
+  line-height: 1.65;
+  color: rgba(253, 250, 243, 0.84);
+  max-width: 52ch;
+}
+
+.view-about .ab-hero__pill-wrap {
+  margin: 0;
+}
+
+.view-about .ab-tagline {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(227, 165, 53, 0.14);
+  border: 1px solid rgba(227, 165, 53, 0.38);
+  color: #f5d89e;
+  font: 500 0.72rem/1.2 var(--font);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.view-about .ab-hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.5rem;
+  margin-top: 0.3rem;
+}
+
+/* ---------- BURNISHED-GOLD METRICS CONTRAST BAND (MATCHES HOMEPAGE) ---------- */
+.view-about .ab-metrics {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(2.5rem, 5.5vw, 4.25rem);
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 120% at 15% 0%, rgba(255, 248, 224, 0.45) 0%, transparent 55%),
+    linear-gradient(135deg, #f3d492 0%, #e3a535 48%, #c6881f 100%);
+  border: 1px solid rgba(255, 246, 218, 0.65);
+  box-shadow:
+    0 28px 66px -22px rgba(227, 165, 53, 0.36),
+    0 18px 42px -18px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 252, 240, 0.85);
+}
+
+.view-about .ab-metric {
+  position: relative;
+  padding: clamp(1.35rem, 2.7vw, 2rem);
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  transition: background-color 0.28s var(--ease);
+}
+
+.view-about .ab-metric:hover {
+  background-color: rgba(255, 252, 240, 0.16);
+}
+
+.view-about .ab-metric + .ab-metric {
+  border-left: 1px solid rgba(13, 10, 8, 0.16);
+}
+
+.view-about .ab-metric__val {
+  margin: 0;
+  font: 400 clamp(1.75rem, 3vw, 2.65rem)/1 var(--serif);
+  letter-spacing: -0.03em;
+  color: #0d0a08;
+  white-space: nowrap;
+}
+
+.view-about .ab-metric__lbl {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: rgba(13, 10, 8, 0.78);
+}
+
+/* ---------- 2. HER BACKGROUND — EDITORIAL SPLIT LEDGER ---------- */
+.view-about .ab-why {
+  padding-block: clamp(3.25rem, 6.5vw, 5.5rem);
+}
+
+.view-about .ab-ledger-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.view-about .ab-ledger__aside {
+  position: sticky;
+  top: calc(var(--nav-bottom, 5.5rem) + 2rem);
+  margin-bottom: 0;
+}
+
+.view-about .ab-ledger {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.view-about .ab-ledger__row {
+  position: relative;
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(1.5rem, 3vw, 2.2rem) 0 clamp(1.5rem, 3vw, 2.2rem) 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  transition: padding-left 0.3s var(--ease);
+}
+
+.view-about .ab-ledger__row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: clamp(1.6rem, 3vw, 2.3rem);
+  bottom: clamp(1.6rem, 3vw, 2.3rem);
+  width: 2px;
+  border-radius: 2px;
+  background: rgba(227, 165, 53, 0.32);
+  transition: background-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+
+.view-about .ab-ledger__row:hover::before {
+  background: #e3a535;
+  box-shadow: 0 0 14px rgba(227, 165, 53, 0.75);
+}
+
+.view-about .ab-ledger__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.view-about .ab-ledger__num {
+  font: 600 0.76rem/1 var(--font);
+  letter-spacing: 0.16em;
+  color: #e3a535;
+}
+
+.view-about .ab-ledger__tag {
+  font: 500 0.72rem/1 var(--font);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 216, 158, 0.86);
+}
+
+.view-about .ab-ledger__content {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.view-about .ab-ledger__lead {
+  margin: 0;
+  font: 400 clamp(1.35rem, 2.1vw, 1.7rem)/1.22 var(--serif);
+  letter-spacing: -0.02em;
+  color: #fdfaf3;
+}
+
+.view-about .ab-ledger__body {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: rgba(253, 250, 243, 0.84);
+  max-width: 52ch;
+}
+
+/* ---------- 3. THE STANDARD — INTERACTIVE SPOTLIGHT PILLARS ---------- */
+.view-about .ab-phil {
+  padding-top: clamp(2.5rem, 5.5vw, 4.5rem);
+  padding-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.view-about .ab-pillars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+}
+
+.view-about .ab-pillar {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(16, 13, 10, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 22px 54px -28px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 248, 224, 0.18);
+  -webkit-backdrop-filter: blur(6px) saturate(140%);
+  backdrop-filter: blur(6px) saturate(140%);
+  transition: border-color 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.view-about .ab-pillar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(227, 165, 53, 0.16),
+    transparent 70%
+  );
+  transition: opacity 0.35s var(--ease);
+}
+
+.view-about .ab-pillar:hover {
+  border-color: rgba(227, 165, 53, 0.5);
+  transform: translateY(-2px);
+}
+
+.view-about .ab-pillar:hover::before {
+  opacity: 1;
+}
+
+.view-about .ab-pillar__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.view-about .ab-pillar__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.view-about .ab-pillar__num {
+  font: 600 0.76rem/1 var(--font);
+  letter-spacing: 0.16em;
+  color: #e3a535;
+}
+
+.view-about .ab-pillar__tag {
+  font: 500 0.68rem/1 var(--font);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(227, 165, 53, 0.14);
+  border: 1px solid rgba(227, 165, 53, 0.3);
+  color: #f5d89e;
+}
+
+.view-about .ab-pillar__title {
+  margin: 0.15rem 0 0;
+  font: 400 clamp(1.45rem, 2.1vw, 1.85rem)/1.18 var(--serif);
+  letter-spacing: -0.02em;
+  color: #fdfaf3;
+}
+
+.view-about .ab-pillar__body {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: rgba(253, 250, 243, 0.86);
+  max-width: 44ch;
+}
+
+/* ---------- 4. "THE BIRTH OF AUTHORITY" — TIGHT, SEAMLESS OBSIDIAN CLIMAX ---------- */
+.view-about .ab-scene {
+  position: relative;
+  background: transparent;
+  color: #fdfaf3;
+}
+
+.view-about .ab-scene__track {
+  position: relative;
+  height: 100svh;
+}
+
+.view-about .ab-scene.is-live .ab-scene__track {
+  height: calc(100svh + 145vh);
+}
+
+.view-about .ab-stage {
+  position: relative;
+  height: 100svh;
+  min-height: 540px;
+  overflow: clip;
+  isolation: isolate;
+  background: transparent;
+}
+
+.view-about .ab-scene.is-live .ab-stage {
+  position: sticky;
+  top: 0;
+}
+
+.view-about .ab-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: max(100%, calc(max(100svh, 540px) * 1672 / 941));
+  aspect-ratio: 1672 / 941;
   transform: translate(-50%, -50%);
 }
-.ab-arm{ position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
-.ab-warm{
-  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
-  background: radial-gradient(ellipse 36% 44% at 50.6% 51.1%, color-mix(in oklch, var(--gold) 85.1%, transparent), color-mix(in oklch, var(--gold) 20%, transparent) 55%, transparent 75%);
-}
-.ab-fx{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; mix-blend-mode: screen; }
-.ab-rays line{ stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; opacity: .5; }
-.ab-ring{ fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-dasharray: 1; stroke-dashoffset: 0; opacity: .8; }
-.ab-ring--outer{ stroke-width: .9; opacity: .45; }
-.ab-flash{
-  position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle at 50% 51%, var(--gold-hi), color-mix(in oklch, var(--gold) 40%, transparent) 40%, transparent 75%);
-}
-.ab-dust{ position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.ab-dust span{ position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--gold-hi); opacity: .35; }
-html.motion .ab-dust span{ animation: ab-drift 9s ease-in-out infinite; }
-@keyframes ab-drift{ 0%, 100%{ transform: translate(0, 0); opacity: .12; } 50%{ transform: translate(14px, -24px); opacity: .6; } }
 
-/* labels: Credibility (left hand), Visibility (right hand). Dark glass plaques with the title's gold, so they read
-   on any part of the fresco. */
-.ab-label{
-  position: absolute; z-index: 5; top: clamp(5.5rem, 15vh, 9rem); text-align: center;
-  padding: 1.05rem 1.7rem 1.1rem; border-radius: 16px;
-  background: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 80%, transparent), color-mix(in oklch, var(--photo-ink) 65.1%, transparent));
-  border: 1px solid color-mix(in oklch, var(--gold) 34.9%, transparent);
-  box-shadow: 0 14px 44px color-mix(in oklch, var(--photo-ink) 45.1%, transparent), inset 0 1px 0 color-mix(in oklch, var(--gold-hi) 14.9%, transparent);
-  -webkit-backdrop-filter: blur(8px) saturate(1.15); backdrop-filter: blur(8px) saturate(1.15);
-}
-.ab-label--l{ left: clamp(1rem, 7vw, 7rem); }
-.ab-label--r{ right: clamp(1rem, 7vw, 7rem); }
-.ab-label__h{
-  margin: 0 -.2em 0 0; font: 600 clamp(1.25rem, 2.3vw, 2rem)/1.05 var(--serif); letter-spacing: .2em; text-transform: uppercase;
-  color: transparent; background: linear-gradient(180deg, var(--gold-hi) 0%, var(--gold) 55%, var(--gold-lo) 100%);
-  -webkit-background-clip: text; background-clip: text;
-}
-.ab-label__sub{
-  margin: .8rem 0 0; padding-top: .75rem; border-top: 1px solid color-mix(in oklch, var(--gold) 27.8%, transparent);
-  font: 600 clamp(.6rem, .82vw, .72rem)/1.4 var(--font); letter-spacing: .22em; text-transform: uppercase;
-  color: var(--gold-hi);
-}
-.ab-label__sub .ab-sep{ margin-inline: .6em; color: var(--gold); opacity: .8; }
-
-/* title */
-.ab-title{ position: absolute; z-index: 5; left: 0; right: 0; bottom: clamp(2.25rem, 8vh, 5.5rem); text-align: center; padding-inline: var(--gutter-l); }
-.ab-title h1{
-  display: grid; justify-items: center; gap: .3rem; margin: 0; font-weight: 400; letter-spacing: 0;
-  filter: drop-shadow(0 2px 18px color-mix(in oklch, var(--photo-ink) 50.2%, transparent));
-}
-.ab-title__pre{
-  display: flex; align-items: center; gap: 1.1em;
-  font: 400 clamp(.85rem, 1.5vw, 1.3rem)/1 var(--serif); letter-spacing: .42em; text-transform: uppercase; color: var(--gold-hi);
-}
-.ab-title__pre::before, .ab-title__pre::after{
-  content: ""; width: clamp(2rem, 9vw, 8rem); height: 1px; background: linear-gradient(90deg, transparent, var(--gold));
-}
-.ab-title__pre::after{ transform: scaleX(-1); }
-.ab-title__main{
-  display: block; font: 400 clamp(3rem, 9.5vw, 8.2rem)/.95 var(--serif); letter-spacing: .06em; margin-right: -.06em;
-  text-transform: uppercase; color: transparent;
-  background: linear-gradient(180deg, var(--gold-hi) 0%, var(--gold) 52%, var(--gold-lo) 100%); -webkit-background-clip: text; background-clip: text;
-}
-.ab-tag{ margin: 1rem 0 0; font: italic 400 clamp(1rem, 1.7vw, 1.45rem)/1.35 var(--serif); color: var(--gold-hi); }
-
-.ab-hint{
-  position: absolute; z-index: 5; left: 50%; bottom: 1.5rem; transform: translateX(-50%); margin: 0;
-  display: grid; justify-items: center; gap: .5rem;
-  font: 500 .66rem/1 var(--font); letter-spacing: .3em; text-transform: uppercase; color: color-mix(in oklch, var(--gold-hi) 80%, transparent);
-}
-.ab-hint::after{ content: ""; width: 1px; height: 28px; background: linear-gradient(color-mix(in oklch, var(--gold-hi) 80%, transparent), transparent); }
-.ab-scene:not(.is-live):not(.is-pending) .ab-hint{ display: none; }   /* static composition: nothing to scroll */
-
-/* Waiting for GSAP: show the empty wall, so the first scrubbed frame does not jump. */
-.ab-scene.is-pending .ab-arm--l{ transform: translateX(-58%); }
-.ab-scene.is-pending .ab-arm--r{ transform: translateX(58%); }
-.ab-scene.is-pending :is(.ab-label, .ab-title__pre, .ab-title__main, .ab-tag, .ab-glow, .ab-spark, .ab-rays, .ab-ring, .ab-warm){ opacity: 0; }
-
-/* After the scrub (and in the static composition, when motion is allowed): the light keeps breathing. */
-html.motion .ab-scene:is(.is-done, :not(.is-live):not(.is-pending)) .ab-breathe{
-  transform-box: fill-box; transform-origin: center; animation: ab-breathe 3.4s ease-in-out infinite;
-}
-@keyframes ab-breathe{ 0%, 100%{ opacity: 1; transform: scale(1); } 50%{ opacity: .8; transform: scale(1.07); } }
-
-@media (max-width: 720px){
-  .ab-art{ width: 235vw; top: 47%; }
-  .ab-label{ top: calc(var(--nav-h) + 1rem); padding: .7rem .85rem .75rem; border-radius: 12px; }
-  .ab-label--l{ left: var(--gutter-l); text-align: left; }
-  .ab-label--r{ right: var(--gutter-r, var(--gutter-l)); text-align: right; }
-  .ab-label__h{ font-size: 1rem; }
-  .ab-label__sub{ display: flex; flex-direction: column; gap: .2rem; margin-top: .55rem; padding-top: .5rem; font-size: .7rem; }
-  .ab-label__sub .ab-sep{ display: none; }
-  .ab-title__main{ font-size: clamp(2.6rem, 13vw, 4rem); }
-  /* .ab-hint{ display: none; }  shown on phones too since 7 Nov 2026: the scene opens on a near-empty glow, so the cue is needed */
+/* Soft top + bottom fade mask completely eliminates the hard horizontal cloak cut */
+.view-about .ab-arms-mask {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 10%,
+    #000 72%,
+    transparent 97%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 10%,
+    #000 72%,
+    transparent 97%
+  );
 }
 
-/* ---------- founder (site theme) ---------- */
-.ab-intro__grid{ display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; }
-.ab-portrait{ margin: 0; position: relative; }
-.ab-portrait img{ display: block; width: 100%; aspect-ratio: 4 / 4.4; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow); }
-.ab-portrait figcaption{ margin-top: .75rem; }
-.ab-intro__ctas{ display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
-.ab-tagline{ display: inline-block; padding: .35rem .7rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 500 .72rem/1.3 var(--font); letter-spacing: .08em; text-transform: uppercase; }
-@media (max-width: 560px){ .ab-tagline{ font-size: .78rem; } }
-
-.ab-stat{ display: grid; gap: .5rem; align-content: start; }
-.ab-stat__v{ font: 300 clamp(2.4rem, 4.2vw, 3.3rem)/1 var(--serif); letter-spacing: -.03em; color: var(--accent); }
-
-.ab-story__grid{ display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: start; }
-.ab-story__grid .prose p{ font-size: 1.06rem; line-height: 1.65; }
-
-.ab-std{ display: grid; gap: .6rem; align-content: start; }
-.ab-std h3{ font-size: 1.45rem; font-weight: 400; letter-spacing: -.02em; }
-
-.ab-pointer{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; }
-.ab-pointer h2{ font-size: clamp(1.7rem, 3.4vw, 2.5rem); }   /* overridden below (7 Nov 2026) */
-
-.photo.ab-close{
-  background-image: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 45.1%, transparent), color-mix(in oklch, var(--photo-ink) 70.2%, transparent)), url("../../assets/about/bg.webp");
-  background-position: center;
-  padding-block: clamp(5rem, 12vw, 8.5rem);
-}
-.section + .ab-close{ border-top: 0; }
-.ab-close__body{ max-width: 44rem; }
-.ab-close h2{ font-size: clamp(2.4rem, 6vw, 4.4rem); }   /* overridden below (7 Nov 2026) */
-
-@media (max-width: 860px){
-  .ab-intro__grid, .ab-story__grid{ grid-template-columns: minmax(0, 1fr); }
-  .ab-portrait{ max-width: 26rem; }
+.view-about .ab-arm {
+position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
 }
 
-/* ===== Lighter and a little more colourful (6 Nov 2026) =====
-   Everything below only adds light and colour washes; layout and motion are untouched. Delete this block to undo. */
-
-/* scene: a brighter painting and softer, warmer scrims (the gold title keeps just enough shade to read) */
-/* toned down: a calmer, slightly muted painting, with firmer shade behind the nav, labels and title */
-.ab-bg{ filter: brightness(1.04) saturate(.78) contrast(.96); }
-.ab-arm{ filter: saturate(.82) brightness(.96); }
-.ab-warm{ opacity: .6; }
-.ab-fx{ opacity: .62; }   /* rings, rays and glow (their own opacity is driven by the scroll scene) */
-.ab-stage::before{ height: 20%; background: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 42%, transparent), transparent); }
-.ab-stage::after{
-  height: 46%;
-  background: linear-gradient(0deg, color-mix(in oklch, var(--photo-ink) 74%, transparent) 0%, color-mix(in oklch, var(--photo-ink) 38%, transparent) 50%, transparent);
-}
-.ab-label{
-  background: linear-gradient(180deg, color-mix(in oklch, var(--photo-ink) 82%, transparent), color-mix(in oklch, var(--accent-deep) 72%, transparent));
-  -webkit-backdrop-filter: blur(12px) saturate(1); backdrop-filter: blur(12px) saturate(1);
-}
-.ab-label__sub{ color: var(--cream); }
-.ab-title h1{ filter: drop-shadow(0 2px 14px color-mix(in oklch, var(--photo-ink) 75%, transparent)); }
-.ab-title__main{ background: linear-gradient(180deg, var(--cream) 0%, var(--gold-hi) 45%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; }
-.ab-tag{ color: var(--cream); text-shadow: 0 1px 10px color-mix(in oklch, var(--photo-ink) 80%, transparent); }
-
-/* founder sections: soft sunrise and lavender washes in turn, instead of plain white */
-#about > .section:not(.ab-scene):not(.ab-close){ position: relative; isolation: isolate; border-top-color: transparent; }
-#about > .ab-intro{
-  background:
-    radial-gradient(60% 70% at 18% 40%, color-mix(in oklch, var(--gold) 30%, transparent), transparent 70%),
-    radial-gradient(50% 60% at 95% 10%, color-mix(in oklch, var(--accent-tint) 32%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--pop-soft), var(--bg));
-}
-.ab-portrait::before{
-  content: ""; position: absolute; inset: -6% -6% -4% -6%; z-index: -1; border-radius: 28px;
-  background: linear-gradient(140deg, color-mix(in oklch, var(--gold) 70%, transparent), color-mix(in oklch, var(--accent-tint) 70%, transparent));
-  filter: blur(26px); opacity: .7;
-}
-/* the glow above reaches 6% past the photo; on phones that pushed the page 2px sideways */
-.ab-intro{ overflow-x: clip; }
-.ab-portrait img{ box-shadow: 0 24px 50px -24px color-mix(in oklch, var(--accent-deep) 45%, transparent); }
-.ab-tagline{ background: linear-gradient(90deg, var(--pop-soft), var(--accent-soft)); color: var(--accent-deep); border: 1px solid color-mix(in oklch, var(--gold) 45%, transparent); }
-
-/* numbers: each card its own tint, with a sunrise number */
-#about > .ab-proof{ background: linear-gradient(180deg, var(--bg), color-mix(in oklch, var(--accent-soft) 70%, var(--bg))); }
-.ab-proof .ab-stat{ border-color: transparent; position: relative; overflow: hidden; }
-.ab-proof .ab-stat:nth-child(odd){ background: linear-gradient(160deg, var(--pop-soft), var(--bg-elevated) 75%); }
-.ab-proof .ab-stat:nth-child(even){ background: linear-gradient(160deg, var(--accent-soft), var(--bg-elevated) 75%); }
-.ab-proof .ab-stat::before{ content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--gold), var(--accent-tint)); }
-.ab-stat__v{
-  color: transparent; background: linear-gradient(120deg, var(--accent) 20%, var(--pop-ink) 95%);
-  -webkit-background-clip: text; background-clip: text; padding-bottom: .08em;
+.view-about .ab-warm {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 34% 42% at 50.6% 51.1%,
+    rgba(227, 165, 53, 0.48),
+    rgba(227, 165, 53, 0.12) 55%,
+    transparent 76%
+  );
 }
 
-/* her story: a pale lavender wash, warm cards */
-#about > .section:has(.chapter){
-  background:
-    radial-gradient(45% 40% at 0% 20%, color-mix(in oklch, var(--accent-tint) 30%, transparent), transparent 70%),
-    radial-gradient(40% 35% at 100% 80%, color-mix(in oklch, var(--gold) 22%, transparent), transparent 70%),
-    color-mix(in oklch, var(--accent-soft) 55%, var(--bg));
-}
-#about .hb-card{ background: linear-gradient(170deg, var(--bg-elevated) 60%, var(--pop-soft)); border-color: color-mix(in oklch, var(--gold) 30%, var(--line)); }
-#about .hb-card__n{ color: var(--pop-ink); opacity: 1; }
-#about .chapter__step.is-active .chapter__step-n{ color: var(--pop-ink); }
-
-/* philosophy: a warm wash, each standard with its own coloured edge */
-#about > .section:has(.ab-std){ background: linear-gradient(180deg, var(--pop-soft), var(--bg) 85%); }
-.ab-std{ border-color: transparent; border-top: 3px solid var(--c, var(--gold)); }
-.ab-std:nth-child(1){ --c: var(--gold); }
-.ab-std:nth-child(2){ --c: var(--accent-tint); }
-.ab-std:nth-child(3){ --c: var(--accent); }
-.ab-std:nth-child(4){ --c: var(--pop-ink); }
-.ab-std .sub-marker{ color: var(--c); }
-.ab-std:nth-child(2) .sub-marker{ color: var(--accent); }
-
-/* pointer: a light sunrise band */
-#about > .section:has(.ab-pointer){
-  background: linear-gradient(100deg, color-mix(in oklch, var(--gold) 26%, var(--bg)), var(--pop-soft) 45%, color-mix(in oklch, var(--accent-tint) 30%, var(--bg)));
+.view-about .ab-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  mix-blend-mode: screen;
 }
 
-/* close: lighter shade over the photo, warmed with gold and navy */
-.photo.ab-close{
-  background-image:
-    linear-gradient(110deg, color-mix(in oklch, var(--accent-deep) 55%, transparent), color-mix(in oklch, var(--photo-ink) 28%, transparent) 55%, color-mix(in oklch, var(--gold-lo) 30%, transparent)),
-    url("../../assets/about/bg.webp");
-  background-size: cover;
+.view-about .ab-rays { opacity: 0; }
+.view-about .ab-rays line {
+  stroke: #e3a535;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.65;
 }
-.ab-pointer .btn--secondary{ background: var(--bg-elevated); border: 1px solid color-mix(in oklch, var(--accent) 40%, var(--line)); box-shadow: 0 8px 20px -12px color-mix(in oklch, var(--accent-deep) 45%, transparent); }
 
-/* ===== Light hero (7 Nov 2026): the painted wall image is switched off for now (see AuthorityScene.jsx).
-   A soft white-and-sunrise background instead, with navy type so it reads. Delete this block and restore the
-   <img> to bring the dark painted version back. ===== */
-.ab-scene{ background: var(--bg); color: var(--ink); }
-.ab-stage{
-  background:
-    radial-gradient(40% 46% at 50.6% 51%, color-mix(in oklch, var(--gold) 40%, transparent), transparent 72%),
-    radial-gradient(55% 50% at 0% 0%, color-mix(in oklch, var(--accent-tint) 34%, transparent), transparent 70%),
-    radial-gradient(55% 55% at 100% 100%, color-mix(in oklch, var(--gold-hi) 80%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg) 55%, var(--pop-soft) 100%);
+.view-about .ab-ring {
+  fill: none;
+  stroke: #e3a535;
+  stroke-width: 1.3;
+  opacity: 0;
+  transform-origin: 846px 481px;
+  will-change: transform, opacity;
 }
-.ab-stage::before, .ab-stage::after{ display: none; }
-.ab-arm{ filter: saturate(.9); }
-.ab-warm{ opacity: .45; }
-.ab-fx{ mix-blend-mode: normal; opacity: .75; }
-.ab-rays line{ stroke: var(--gold); }
-.ab-ring{ stroke: color-mix(in oklch, var(--gold) 70%, var(--gold-lo)); }
-.ab-dust span{ background: var(--gold-lo); }
 
-/* labels: light glass, navy type */
-.ab-label{
-  background: color-mix(in oklch, var(--bg-elevated) 72%, transparent);
-  border: 1px solid color-mix(in oklch, var(--gold) 55%, transparent);
-  box-shadow: 0 16px 40px -18px color-mix(in oklch, var(--accent-deep) 35%, transparent), inset 0 1px 0 #fff;
-  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+.view-about .ab-ring--outer { stroke-width: 0.9; }
+.view-about .ab-glow,
+.view-about .ab-spark { opacity: 0; }
+
+.view-about .ab-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 51%,
+    #f5d89e,
+    rgba(227, 165, 53, 0.35) 40%,
+    transparent 75%
+  );
 }
-.ab-label__h{ background: linear-gradient(180deg, var(--accent) 0%, var(--accent-deep) 100%); -webkit-background-clip: text; background-clip: text; }
-.ab-label__sub{ color: var(--muted); border-top-color: color-mix(in oklch, var(--gold) 50%, transparent); }
-.ab-label__sub .ab-sep{ color: var(--pop-ink); }
 
-/* title: navy with a sunrise foot */
-.ab-title h1{ filter: none; }
-.ab-title__pre{ color: var(--pop-ink); }
-.ab-title__pre::before, .ab-title__pre::after{ background: linear-gradient(90deg, transparent, var(--pop-ink)); }
-.ab-title__main{ background: linear-gradient(180deg, var(--accent-deep) 0%, var(--accent) 58%, var(--pop-ink) 100%); -webkit-background-clip: text; background-clip: text; }
-.ab-tag{ color: var(--accent-deep); text-shadow: none; }
-.ab-hint{ color: var(--muted); }
-.ab-hint::after{ background: linear-gradient(var(--muted), transparent); }
-
-/* Scroll cue, more noticeable (8 Nov 2026): a gold-edged pill that bobs gently with a soft pulsing ring,
-   and a line below it with a light running down. Was: plain .66rem muted text and a static 28px line. */
-.ab-hint{ bottom: 1.75rem; gap: .6rem; color: var(--accent-deep); }
-.ab-hint__pill{
-  display: inline-flex; align-items: center; padding: .6em 1.15em .6em 1.45em;
-  font: 600 .74rem/1 var(--font); letter-spacing: .3em;
-  border: 1px solid color-mix(in oklch, var(--brand-2) 70%, transparent); border-radius: 999px;
-  background: color-mix(in oklch, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  box-shadow: 0 6px 18px color-mix(in oklch, var(--accent-deep) 12%, transparent);
-  animation: ab-hint-bob 2.2s ease-in-out infinite, ab-hint-ring 2.2s ease-out infinite;
+.view-about .ab-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
 }
-.ab-hint::after{
-  width: 2px; height: 36px; border-radius: 2px;
-  background: linear-gradient(transparent 0 35%, var(--brand-2) 50%, transparent 65%) 0 0 / 100% 300% no-repeat,
-              color-mix(in oklch, var(--muted) 30%, transparent);
-  animation: ab-hint-run 1.6s ease-in infinite;
-}
-@keyframes ab-hint-bob{ 0%, 100%{ transform: translateY(0); } 50%{ transform: translateY(5px); } }
-@keyframes ab-hint-ring{
-  0%{ box-shadow: 0 6px 18px color-mix(in oklch, var(--accent-deep) 12%, transparent), 0 0 0 0 color-mix(in oklch, var(--brand-2) 45%, transparent); }
-  70%, 100%{ box-shadow: 0 6px 18px color-mix(in oklch, var(--accent-deep) 12%, transparent), 0 0 0 12px color-mix(in oklch, var(--brand-2) 0%, transparent); }
-}
-@keyframes ab-hint-run{ from{ background-position: 0 100%, 0 0; } to{ background-position: 0 0, 0 0; } }
-@media (prefers-reduced-motion: reduce){ .ab-hint__pill, .ab-hint::after{ animation: none; } }
 
-/* the nav sits over a light hero here, so it uses dark text */
-body:has(.ab-scene)[data-nav="clear"] .nav:not(.is-open){ color: var(--ink); background: transparent; }
-body:has(.ab-scene)[data-nav="clear"] .nav:not(.is-open) :focus-visible{ outline-color: var(--accent); }
+.view-about .ab-dust span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #f5d89e;
+  opacity: 0.35;
+}
 
-/* ===== 7 Nov 2026: the About page set like the home page's numbered sections =====
-   Every section heading (not the opening "The birth of Authority" scene): the same serif, size, line height and
-   spacing as the home sections, upright (the second lines were italic). Labels are the home's small gold capitals;
-   section numbers use the site's .marker. */
-#about .section h2{ font-size: clamp(2rem, 3.4vw, 2.75rem); line-height: 1.12; letter-spacing: -.035em; }
-#about .section h2 em{ font-style: normal; }
-#about .section .eyebrow{ font-size: .74rem; letter-spacing: .16em; color: var(--pop-ink); }
-#about .ab-close__marker{ color: var(--pop); }   /* gold on the photo */
+html.motion .view-about .ab-dust span {
+  animation: ab-drift 9s ease-in-out infinite;
+}
+
+@keyframes ab-drift {
+  0%, 100% { transform: translate(0, 0); opacity: 0.14; }
+  50% { transform: translate(14px, -24px); opacity: 0.65; }
+}
+
+/* Credibility & Visibility smoked-glass plaques */
+.view-about .ab-label {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--nav-bottom, 5.5rem) + clamp(1rem, 4vh, 2.5rem));
+  text-align: center;
+  padding: 0.95rem 1.55rem 1rem;
+  border-radius: 16px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 245, 0.07) 0%,
+    rgba(16, 13, 10, 0.68) 100%
+  );
+  border: 1px solid rgba(227, 165, 53, 0.38);
+  box-shadow:
+    0 18px 44px -18px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 248, 224, 0.18);
+  will-change: transform, opacity;
+}
+
+.view-about .ab-label--l { left: clamp(1rem, 7vw, 7rem); }
+.view-about .ab-label--r { right: clamp(1rem, 7vw, 7rem); }
+
+.view-about .ab-label__h {
+  margin: 0 -0.2em 0 0;
+  font: 500 clamp(1.15rem, 2.1vw, 1.85rem)/1.05 var(--serif);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: transparent;
+  background: linear-gradient(180deg, #fdfaf3 0%, #f5d89e 50%, #e3a535 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.view-about .ab-label__sub {
+  margin: 0.7rem 0 0;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(227, 165, 53, 0.28);
+  font: 500 clamp(0.6rem, 0.8vw, 0.72rem)/1.4 var(--font);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(253, 250, 243, 0.84);
+}
+
+.view-about .ab-label__sub .ab-sep {
+  margin-inline: 0.55em;
+  color: #e3a535;
+}
+
+/* Title */
+.view-about .ab-title {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: clamp(2rem, 7.5vh, 4.75rem);
+  text-align: center;
+  padding-inline: var(--gutter-l);
+  will-change: transform, opacity;
+}
+
+.view-about .ab-title__h {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: 0;
+  filter: drop-shadow(0 4px 22px rgba(0, 0, 0, 0.75));
+}
+
+.view-about .ab-title__pre {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  font: 400 clamp(0.82rem, 1.4vw, 1.2rem)/1 var(--serif);
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: #f5d89e;
+}
+
+.view-about .ab-title__pre::before,
+.view-about .ab-title__pre::after {
+  content: "";
+  width: clamp(2rem, 8vw, 7rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e3a535);
+}
+
+.view-about .ab-title__pre::after { transform: scaleX(-1); }
+
+.view-about .ab-title__main {
+  display: block;
+  font: 300 clamp(2.8rem, 8.8vw, 7.4rem)/0.95 var(--serif);
+  letter-spacing: 0.06em;
+  margin-right: -0.06em;
+  text-transform: uppercase;
+  color: transparent;
+  background: linear-gradient(180deg, #fdfaf3 0%, #f5d89e 46%, #e3a535 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.view-about .ab-tag {
+  margin: 0.85rem 0 0;
+  font: italic 400 clamp(1rem, 1.55vw, 1.35rem)/1.35 var(--serif);
+  color: rgba(253, 250, 243, 0.9);
+}
+
+/* Scroll cue inside scene */
+.view-about .ab-hint {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 1.4rem;
+  transform: translateX(-50%);
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.view-about .ab-hint__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.54em 1.2em 0.54em 1.4em;
+  font: 500 0.68rem/1 var(--font);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #f5d89e;
+  border: 1px solid rgba(227, 165, 53, 0.45);
+  border-radius: 999px;
+  background: rgba(16, 13, 10, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: ab-hint-bob 2.2s ease-in-out infinite;
+}
+
+.view-about .ab-hint::after {
+  content: "";
+  width: 1.5px;
+  height: 24px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #e3a535, transparent);
+}
+
+.view-about .ab-scene:not(.is-live) .ab-hint { display: none; }
+
+html.motion .view-about .ab-scene:is(.is-done, :not(.is-live)) .ab-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ab-breathe 3.4s ease-in-out infinite;
+}
+
+@keyframes ab-breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.07); }
+}
+
+@keyframes ab-hint-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+/* ---------- 5. CLOSING CTA (TRANSLUCENT OBSIDIAN GLASS) ---------- */
+.view-about .ab-close {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  padding-bottom: clamp(4rem, 8vw, 6.5rem);
+}
+
+.view-about .ab-close__card {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 1.15rem;
+  padding: clamp(2.25rem, 5.5vw, 4.25rem) clamp(1.5rem, 4vw, 3.5rem);
+  border-radius: 26px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 245, 0.055) 0%,
+    rgba(255, 252, 245, 0.015) 55%,
+    rgba(227, 165, 53, 0.05) 100%
+  );
+  border: 1px solid rgba(227, 165, 53, 0.34);
+  box-shadow:
+    0 28px 68px -28px rgba(0, 0, 0, 0.72),
+    0 0 60px -24px rgba(227, 165, 53, 0.2),
+    inset 0 1px 0 rgba(255, 248, 224, 0.24);
+  -webkit-backdrop-filter: blur(5px) saturate(145%);
+  backdrop-filter: blur(5px) saturate(145%);
+}
+
+.view-about .ab-close__lede {
+  margin: 0;
+  max-width: 48ch;
+  font-size: clamp(1rem, 1.35vw, 1.12rem);
+  line-height: 1.6;
+  color: rgba(253, 250, 243, 0.84);
+}
+
+.view-about .ab-close__ctas {
+  justify-content: center;
+  margin-top: 0.4rem;
+}
+
+/* ---------- SEAMLESS TRANSLUCENT OBSIDIAN FOOTER (MATCHES HOME & #180-DAYS) ---------- */
+body[data-view="about"] .footer {
+  position: relative;
+  z-index: 2;
+  --bg: #0d0a08;
+  --bg-elevated: rgba(255, 255, 255, 0.04);
+  --ink: #fdfaf3;
+  --muted: rgba(253, 250, 243, 0.64);
+  --line: rgba(255, 255, 255, 0.09);
+  --accent: #e3a535;
+  --accent-dark: #f5d89e;
+  --accent-deep: #f5d89e;
+  --accent-soft: rgba(227, 165, 53, 0.16);
+  --wordmark: rgba(227, 165, 53, 0.11);
+  background-color: rgba(255, 252, 245, 0.025);
+  color: #fdfaf3;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body[data-view="about"] .footer {
+    backdrop-filter: blur(6px) saturate(140%);
+    -webkit-backdrop-filter: blur(6px) saturate(140%);
+  }
+}
+
+body[data-view="about"] .footer a:hover { color: #f5d89e; }
+body[data-view="about"] .footer .copy-field {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+body[data-view="about"] .footer .copy-field__value { color: #fdfaf3; }
+body[data-view="about"] .footer .copy-field button {
+  color: #f5d89e;
+  border-left-color: rgba(255, 255, 255, 0.12);
+}
+body[data-view="about"] .footer .copy-field button:hover {
+  background-color: rgba(227, 165, 53, 0.18);
+  color: #fdfaf3;
+}
+
+/* ---------- TABLET & MOBILE-FIRST POLISH ---------- */
+@media (max-width: 960px) {
+  .view-about .ab-hero__grid,
+  .view-about .ab-ledger-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .view-about .ab-ledger__aside {
+    position: static;
+  }
+
+  .view-about .ab-portrait {
+    width: 100%;
+    max-width: 24rem;
+    margin-inline: auto;
+  }
+
+  .view-about .ab-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .view-about .ab-metric:nth-child(3) {
+    border-left: 0;
+  }
+  .view-about .ab-metric:nth-child(n + 3) {
+    border-top: 1px solid rgba(13, 10, 8, 0.16);
+  }
+}
+
+@media (max-width: 699px) {
+  .view-about .ab-hero {
+    padding-top: calc(var(--nav-bottom, 5.25rem) + 1.1rem);
+    padding-bottom: 2.25rem;
+  }
+
+  .view-about .ab-portrait {
+    max-width: 100%;
+  }
+
+  .view-about .ab-portrait__frame {
+    aspect-ratio: 4 / 4.25;
+    border-radius: 18px;
+  }
+
+  .view-about .ab-hero__copy {
+    gap: 0.9rem;
+  }
+
+  .view-about .ab-hero__title {
+    font-size: clamp(2.1rem, 8.8vw, 2.65rem);
+  }
+
+  .view-about .ab-hero__lede {
+    font-size: 0.98rem;
+  }
+
+  .view-about .ab-tagline {
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    padding: 0.36rem 0.78rem;
+  }
+
+  .view-about .ab-hero__ctas {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+    margin-top: 0.4rem;
+  }
+
+  .view-about .ab-hero__ctas .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .view-about .ab-linkedin-link {
+    align-self: center;
+    font-size: 0.94rem;
+  }
+
+  /* Tight, balanced 2x2 gold metrics with single-line Ex-Amazon */
+  .view-about .ab-metrics {
+    margin-top: 2rem;
+    border-radius: 18px;
+  }
+
+  .view-about .ab-metric {
+    padding: 1.1rem 1rem;
+    gap: 0.35rem;
+  }
+
+  .view-about .ab-metric__val {
+    font-size: clamp(1.42rem, 5.8vw, 1.85rem);
+  }
+
+  .view-about .ab-metric__lbl {
+    font-size: 0.82rem;
+    line-height: 1.38;
+  }
+
+  /* Compact editorial ledger & standard pillars */
+  .view-about .ab-why {
+    padding-block: 2.5rem;
+  }
+
+  .view-about .ab-head {
+    margin-bottom: 1.5rem;
+    gap: 0.65rem;
+  }
+
+  .view-about .ab-ledger__row {
+    padding: 1.25rem 0 1.25rem 1.15rem;
+    gap: 0.5rem;
+  }
+
+  .view-about .ab-ledger__lead {
+    font-size: 1.28rem;
+  }
+
+  .view-about .ab-ledger__body {
+    font-size: 0.94rem;
+  }
+
+  .view-about .ab-phil {
+    padding-top: 2rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .view-about .ab-pillars {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+  }
+
+  .view-about .ab-pillar__inner {
+    padding: 1.3rem 1.25rem;
+    gap: 0.55rem;
+  }
+
+  .view-about .ab-pillar__title {
+    font-size: 1.38rem;
+  }
+
+  .view-about .ab-pillar__body {
+    font-size: 0.94rem;
+  }
+
+  /* Mobile Birth of Authority — fast arrival, safe navbar clearance, smooth cloak fade */
+  .view-about .ab-scene.is-live .ab-scene__track {
+    height: calc(100svh + 115vh);
+  }
+
+  .view-about .ab-art {
+    width: 215vw;
+    top: 48%;
+  }
+
+  .view-about .ab-label {
+    top: calc(var(--nav-bottom, 5.25rem) + 0.85rem);
+    padding: 0.65rem 0.8rem 0.7rem;
+    border-radius: 12px;
+    max-width: 44vw;
+  }
+
+  .view-about .ab-label--l { left: var(--gutter-l); text-align: left; }
+  .view-about .ab-label--r { right: var(--gutter-r, var(--gutter-l)); text-align: right; }
+  .view-about .ab-label__h { font-size: 0.92rem; letter-spacing: 0.14em; }
+  .view-about .ab-label__sub {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    margin-top: 0.45rem;
+    padding-top: 0.4rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+  }
+  .view-about .ab-label__sub .ab-sep { display: none; }
+
+  .view-about .ab-title {
+    bottom: clamp(2.5rem, 9vh, 4.5rem);
+  }
+
+  .view-about .ab-title__main {
+    font-size: clamp(2.45rem, 12vw, 3.6rem);
+  }
+
+  .view-about .ab-tag {
+    font-size: 0.98rem;
+  }
+
+  .view-about .ab-close {
+    padding-top: 1rem;
+    padding-bottom: 3rem;
+  }
+
+  .view-about .ab-close__card {
+    padding: 2rem 1.35rem;
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-about .ab-hint__pill { animation: none; }
+}

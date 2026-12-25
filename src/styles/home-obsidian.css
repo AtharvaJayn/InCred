@@ -5214,3 +5214,50 @@ html.lenis body {
     height: 34px;
   }
 }
+
+/* ==========================================================================
+   REMOVE INCONSISTENT VERTICAL GRIDLINES + CLEAN HOW WE WORK CARDS
+   ========================================================================== */
+
+/* Hide vertical architectural gridlines globally (Home, #180-days, #about) */
+.ho-gridlines {
+  display: none !important;
+}
+
+/* Ensure How We Work section & cards have zero stray grid backgrounds */
+.sp-section,
+.sp-section::before,
+.sp-section::after {
+  background-image: none !important;
+}
+
+/* Desktop: clean smoked-obsidian glass with cursor gold spotlight only */
+.sp-card__inner {
+  background-image:
+    radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(227, 165, 53, 0.11),
+      transparent 62%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(255, 252, 245, 0.06) 0%,
+      rgba(255, 252, 245, 0.018) 55%,
+      rgba(227, 165, 53, 0.025) 100%
+    ) !important;
+  background-size: auto !important;
+}
+
+/* Mobile (<= 900px): solid obsidian cards so stacked cards underneath never bleed through */
+@media (max-width: 900px) {
+  .sp-card__inner {
+    background: linear-gradient(
+      155deg,
+      #1a140f 0%,
+      #110d0a 62%,
+      #16110c 100%
+    ) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

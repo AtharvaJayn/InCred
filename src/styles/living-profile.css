@@ -3,6 +3,8 @@
    --p is day / 180: the warm light grows with it and the timeline fills to it.
    The scroll scene runs on both desktop and phones >= 500px tall (matching LIVE in LivingProfile.jsx). */
 
+.view-180{ min-height: 100svh; background: var(--bg); }
+
 .lp{
   --p: 1;
   --lp-run: 270vh;
@@ -279,68 +281,76 @@
   .lp-ax__short{ display: inline; }
 }
 
-/* ---------- THE LIVE INTERACTIVE SCROLL SCENE (DESKTOP + TABLET + ALL PHONES >= 500px) ----------
+/* ---------- THE LIVE INTERACTIVE SCROLL SCENE (STRICTLY GATED ON .lp.is-live) ----------
    Keep this media query identical to LIVE in LivingProfile.jsx. */
 @media (min-height: 500px){
-  html.motion .lp{ --p: 0; }
-  html.motion .lp-track{ height: calc(100svh - var(--nav-bottom) + var(--lp-run)); }
-  html.motion .view-180 .lp.is-live .lp-track{ height: calc(100svh + var(--lp-run)); }
-  html.motion .lp-pin{
-    position: sticky; top: var(--nav-bottom); height: calc(100svh - var(--nav-bottom));
-    overflow: hidden; display: flex; flex-direction: column;
+  html.motion .lp.is-live{ --p: 0; }
+  html.motion .view-180 .lp.is-live{ padding-top: var(--nav-bottom); }
+  html.motion .lp.is-live .lp-track{
+    height: calc(100svh - var(--nav-bottom) + var(--lp-run));
+    height: calc(100dvh - var(--nav-bottom) + var(--lp-run));
   }
-  html.motion .lp-pin > .lp-head{
+  html.motion .lp.is-live .lp-pin{
+    position: sticky;
+    top: var(--nav-bottom);
+    height: calc(100svh - var(--nav-bottom));
+    height: calc(100dvh - var(--nav-bottom));
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  html.motion .lp.is-live .lp-pin > .lp-head{
     position: relative; flex: none; width: 100%; margin-block: 0; gap: .35rem;
     padding-top: clamp(.75rem, 3vh, 2rem);
   }
-  html.motion .lp-pin > .lp-head > *{ max-width: none; }
-  html.motion .lp-pin > .lp-head .lp-marker{ margin-bottom: 0; }
-  html.motion .lp-pin > .lp-head > .lp-h{ max-width: none; }
-  html.motion .lp-stagebox{
+  html.motion .lp.is-live .lp-pin > .lp-head > *{ max-width: none; }
+  html.motion .lp.is-live .lp-pin > .lp-head .lp-marker{ margin-bottom: 0; }
+  html.motion .lp.is-live .lp-pin > .lp-head > .lp-h{ max-width: none; }
+  html.motion .lp.is-live .lp-stagebox{
     flex: 1 1 0; min-height: 0; width: 100%; position: relative;
     align-items: center; padding-block: clamp(1rem, 3vh, 2rem) clamp(.75rem, 2.2vh, 1.5rem);
     grid-template-columns: minmax(0, 3.1fr) minmax(0, 4.3fr) minmax(0, 3.3fr);
     grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas: "story card notes" "time time time";
   }
-  html.motion .lp-time{ display: block; align-self: end; }
-  html.motion .lp-day{ display: block; }
-  html.motion .lp-story{ align-self: center; }
-  html.motion .lp-stages{ display: grid; grid-template-columns: minmax(0, 1fr); }
-  html.motion .lp-stage{
+  html.motion .lp.is-live .lp-time{ display: block; align-self: end; }
+  html.motion .lp.is-live .lp-day{ display: block; }
+  html.motion .lp.is-live .lp-story{ align-self: center; }
+  html.motion .lp.is-live .lp-stages{ display: grid; grid-template-columns: minmax(0, 1fr); }
+  html.motion .lp.is-live .lp-stage{
     grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateY(10px);
     transition: opacity .38s var(--ease), transform .45s var(--ease), visibility 0s linear .38s;
   }
-  html.motion .lp-stage.is-on{ opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  html.motion .lp.is-live .lp-stage.is-on{ opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 }
 
 /* ---------- TABLETS IN THE LIVE SCENE (700px – 1099px) ---------- */
 @media (max-width: 1099px) and (min-width: 700px) and (min-height: 500px){
-  html.motion .lp-stagebox{
+  html.motion .lp.is-live .lp-stagebox{
     grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas: "story story" "card notes" "time time";
     align-items: start;
   }
-  html.motion .lp-story{ display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; align-items: start; }
-  html.motion .lp-day{ margin: 0; font-size: 2.6rem; }
-  html.motion .lp-stage__title{ font-size: 1.6rem; }
-  html.motion .lp-notes{ height: 100%; }
+  html.motion .lp.is-live .lp-story{ display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  html.motion .lp.is-live .lp-day{ margin: 0; font-size: 2.6rem; }
+  html.motion .lp.is-live .lp-stage__title{ font-size: 1.6rem; }
+  html.motion .lp.is-live .lp-notes{ height: 100%; }
 }
 
 /* ---------- PHONES IN THE LIVE SCENE (< 700px, ALL HEIGHTS >= 500px) ---------- */
 @media (max-width: 699px) and (min-height: 500px){
-  html.motion .lp-pin > .lp-head{
-    gap: .15rem; padding-top: .35rem;
+  html.motion .lp.is-live .lp-pin > .lp-head{
+    gap: .15rem; padding-top: .3rem;
   }
-  html.motion .lp-pin > .lp-head .lp-kicker{ display: none; }
-  html.motion .lp-pin > .lp-head > .lp-h{
-    font-size: clamp(1.16rem, 4.7vw, 1.42rem); line-height: 1.12; letter-spacing: -.025em;
+  html.motion .lp.is-live .lp-pin > .lp-head .lp-kicker{ display: none; }
+  html.motion .lp.is-live .lp-pin > .lp-head > .lp-h{
+    font-size: clamp(1.14rem, 4.6vw, 1.38rem); line-height: 1.12; letter-spacing: -.025em;
   }
 
-  html.motion .lp-stagebox{
-    padding-block: .45rem .65rem;
-    gap: .5rem;
+  html.motion .lp.is-live .lp-stagebox{
+    padding-block: .4rem .65rem;
+    gap: .45rem;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     grid-template-areas: "story" "notes" "card" "time";
@@ -348,62 +358,62 @@
   }
 
   /* Compact 2-column Story Bar: Day Counter on left + Active Stage narrative on right */
-  html.motion .lp-story{
+  html.motion .lp.is-live .lp-story{
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: .7rem;
     align-items: center;
-    padding-bottom: .15rem;
+    padding-bottom: .1rem;
   }
-  html.motion .lp-day{
+  html.motion .lp.is-live .lp-day{
     display: grid;
     justify-items: center;
     align-content: center;
     gap: .05rem;
     margin: 0;
     min-width: 4.1rem;
-    padding: .35rem .65rem .35rem 0;
+    padding: .3rem .65rem .3rem 0;
     border-right: 1px solid color-mix(in oklch, var(--ink) 14%, transparent);
-    font-size: 1.85rem;
+    font-size: 1.8rem;
     line-height: .92;
     white-space: normal;
   }
-  html.motion .lp-day__word{
+  html.motion .lp.is-live .lp-day__word{
     font: italic 400 .72rem/1 var(--serif);
     color: var(--muted);
   }
-  html.motion .lp-day__of{
+  html.motion .lp.is-live .lp-day__of{
     font: 500 .62rem/1.1 var(--font);
     letter-spacing: .04em;
     color: var(--muted);
   }
-  html.motion .lp-stage{ gap: .16rem; }
-  html.motion .lp-stage__when{ font-size: .72rem; gap: .4rem; }
-  html.motion .lp-num{ width: 1.25rem; height: 1.25rem; font-size: .68rem; }
-  html.motion .lp-stage__title{ font-size: 1.14rem; line-height: 1.12; }
-  html.motion .lp-stage__see{
-    font-size: .8rem; line-height: 1.32;
+  html.motion .lp.is-live .lp-stage{ gap: .14rem; }
+  html.motion .lp.is-live .lp-stage__when{ font-size: .72rem; gap: .4rem; }
+  html.motion .lp.is-live .lp-num{ width: 1.25rem; height: 1.25rem; font-size: .68rem; }
+  html.motion .lp.is-live .lp-stage__title{ font-size: 1.12rem; line-height: 1.12; }
+  html.motion .lp.is-live .lp-stage__see{
+    font-size: .78rem; line-height: 1.3;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  html.motion .lp-stage__do{ display: none; }
+  html.motion .lp.is-live .lp-stage__do{ display: none; }
 
   /* Smooth GPU-composited Single Notification Toast (fixed height = zero card bounce) */
-  html.motion .lp-notes{
+  html.motion .lp.is-live .lp-notes{
     position: relative;
-    height: 4.2rem;
-    min-height: 4.2rem;
+    height: 4rem;
+    min-height: 4rem;
     padding: 0;
     overflow: visible;
     -webkit-mask-image: none;
     mask-image: none;
   }
-  html.motion .lp-notes__list{
+  html.motion .lp.is-live .lp-notes__list{
     position: relative;
     height: 100%;
     display: block;
   }
-  html.motion .lp-note,
-  html.motion .lp-note.is-on{
+  html.motion .lp.is-live .lp-note,
+  html.motion .lp.is-live .lp-note.is-on{
     position: absolute;
     inset: 0;
     display: flex;
@@ -419,12 +429,12 @@
       transform .36s cubic-bezier(.22, 1, .36, 1),
       visibility 0s linear .36s;
   }
-  html.motion .lp-note.is-on:not(.is-latest){
+  html.motion .lp.is-live .lp-note.is-on:not(.is-latest){
     opacity: 0;
     visibility: hidden;
     transform: translate3d(0, 8px, 0) scale(.96);
   }
-  html.motion .lp-note.is-latest{
+  html.motion .lp.is-live .lp-note.is-latest{
     z-index: 2;
     opacity: 1;
     visibility: visible;
@@ -434,83 +444,81 @@
       transform .38s cubic-bezier(.22, 1, .36, 1),
       visibility 0s linear 0s;
   }
-  html.motion .lp-note__in{
+  html.motion .lp.is-live .lp-note__in{
     width: 100%;
-    padding: .5rem .72rem;
+    padding: .48rem .7rem;
     border-radius: 15px;
-    gap: .6rem;
+    gap: .58rem;
     align-items: center;
     -webkit-backdrop-filter: blur(12px) saturate(150%);
     backdrop-filter: blur(12px) saturate(150%);
   }
-  html.motion .lp-note__icon{ width: 1.95rem; height: 1.95rem; border-radius: 8px; font-size: .95rem; }
-  html.motion .lp-note__top{ font-size: .62rem; }
-  html.motion .lp-note__title{ margin-top: .08rem; font-size: .8rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  html.motion .lp-note__body{
-    margin-top: .05rem; font-size: .74rem; line-height: 1.25;
+  html.motion .lp.is-live .lp-note__icon{ width: 1.9rem; height: 1.9rem; border-radius: 8px; font-size: .95rem; }
+  html.motion .lp.is-live .lp-note__top{ font-size: .62rem; }
+  html.motion .lp.is-live .lp-note__title{ margin-top: .06rem; font-size: .78rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html.motion .lp.is-live .lp-note__body{
+    margin-top: .04rem; font-size: .72rem; line-height: 1.24;
     display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
   }
 
   /* Compact, Full-Featured Living Profile Card */
-  html.motion .lp-cardbox{
+  html.motion .lp.is-live .lp-cardbox{
     align-self: stretch; min-height: 0; max-height: 100%; overflow: hidden;
     display: flex; align-items: flex-start;
   }
-  html.motion .lp-card{ width: 100%; border-radius: 18px; }
-  html.motion .lp-tag{ top: .5rem; left: .55rem; padding: .24rem .48rem; font-size: .6rem; }
-  html.motion .lp-inbox{ top: .45rem; right: .55rem; padding: .26rem .45rem; font-size: .82rem; }
-  html.motion .lp-banner{ height: 52px; }
-  html.motion .lp-id{ padding: 0 .9rem .55rem; }
-  html.motion .lp-avatar{ width: 52px; height: 52px; margin-top: -26px; border-width: 2.5px; }
-  html.motion .lp-name{ margin-top: .35rem; font-size: .98rem; }
-  html.motion .lp-badge{ padding: .16rem .42rem; font-size: .62rem; }
-  html.motion .lp-headline{ min-height: 2.45em; margin-top: .12rem; font-size: .8rem; line-height: 1.32; }
-  html.motion .lp-stats{ margin-top: .32rem; gap: .2rem .65rem; font-size: .76rem; }
-  html.motion .lp-dipchip{ padding: .16rem .42rem; font-size: .64rem; }
+  html.motion .lp.is-live .lp-card{ width: 100%; border-radius: 18px; }
+  html.motion .lp.is-live .lp-tag{ top: .45rem; left: .5rem; padding: .22rem .45rem; font-size: .58rem; }
+  html.motion .lp.is-live .lp-inbox{ top: .42rem; right: .5rem; padding: .24rem .42rem; font-size: .8rem; }
+  html.motion .lp.is-live .lp-banner{ height: 50px; }
+  html.motion .lp.is-live .lp-id{ padding: 0 .88rem .5rem; }
+  html.motion .lp.is-live .lp-avatar{ width: 50px; height: 50px; margin-top: -25px; border-width: 2.5px; }
+  html.motion .lp.is-live .lp-name{ margin-top: .32rem; font-size: .96rem; }
+  html.motion .lp.is-live .lp-badge{ padding: .16rem .4rem; font-size: .6rem; }
+  html.motion .lp.is-live .lp-headline{ min-height: 2.4em; margin-top: .1rem; font-size: .78rem; line-height: 1.3; }
+  html.motion .lp.is-live .lp-stats{ margin-top: .28rem; gap: .2rem .6rem; font-size: .75rem; }
+  html.motion .lp.is-live .lp-dipchip{ padding: .15rem .4rem; font-size: .62rem; }
 
-  html.motion .lp-row{ grid-template-columns: 3.85rem minmax(0, 1fr); gap: .5rem; padding: .48rem .9rem; }
-  html.motion .lp-row dt{ font-size: .7rem; }
-  html.motion .lp-row dd{ font-size: .75rem; line-height: 1.32; }
-  html.motion .lp-row:first-child{ display: none; }
-  html.motion .lp-row:nth-child(2) dd, html.motion .lp-row:nth-child(3) dd{ min-height: 2.25rem; }
-  html.motion .lp-add{ padding: .34rem .5rem; font-size: .72rem; }
-  html.motion .lp-feat, html.motion .lp-act{ gap: .26rem; }
-  html.motion .lp-feat li, html.motion .lp-act li{ padding: .3rem .45rem; border-radius: 7px; gap: .38rem; }
-  html.motion .lp-pill{ padding: .15rem .34rem; font-size: .58rem; }
-  html.motion .lp-likes{ font-size: .7rem; }
+  html.motion .lp.is-live .lp-row{ grid-template-columns: 3.75rem minmax(0, 1fr); gap: .48rem; padding: .44rem .88rem; }
+  html.motion .lp.is-live .lp-row dt{ font-size: .68rem; }
+  html.motion .lp.is-live .lp-row dd{ font-size: .74rem; line-height: 1.3; }
+  html.motion .lp.is-live .lp-row:first-child{ display: none; }
+  html.motion .lp.is-live .lp-row:nth-child(2) dd, html.motion .lp.is-live .lp-row:nth-child(3) dd{ min-height: 2.15rem; }
+  html.motion .lp.is-live .lp-add{ padding: .32rem .48rem; font-size: .7rem; }
+  html.motion .lp.is-live .lp-feat, html.motion .lp.is-live .lp-act{ gap: .24rem; }
+  html.motion .lp.is-live .lp-feat li, html.motion .lp.is-live .lp-act li{ padding: .28rem .42rem; border-radius: 7px; gap: .36rem; }
+  html.motion .lp.is-live .lp-pill{ padding: .14rem .32rem; font-size: .56rem; }
+  html.motion .lp.is-live .lp-likes{ font-size: .68rem; }
 
   /* Interactive M1–M6 Scrubber Bar */
-  html.motion .lp-time{ padding-top: .15rem; }
-  html.motion .lp-axis{ gap: .2rem; margin-top: .35rem; }
-  html.motion .lp-ax{
-    position: relative; padding: .34rem 0; border-radius: 999px;
-    text-align: center; font-size: .76rem;
+  html.motion .lp.is-live .lp-time{ padding-top: .12rem; }
+  html.motion .lp.is-live .lp-axis{ gap: .2rem; margin-top: .32rem; }
+  html.motion .lp.is-live .lp-ax{
+    position: relative; padding: .32rem 0; border-radius: 999px;
+    text-align: center; font-size: .75rem;
     transition: background-color .22s var(--ease), color .22s var(--ease);
   }
-  html.motion .lp-ax::after{ content: ""; position: absolute; inset: -6px 0 -10px; }
-  html.motion .lp-ax.is-on{
+  html.motion .lp.is-live .lp-ax::after{ content: ""; position: absolute; inset: -6px 0 -10px; }
+  html.motion .lp.is-live .lp-ax.is-on{
     background: color-mix(in oklch, var(--pop) 22%, transparent);
     color: var(--ink);
   }
 }
 
-/* Shorter phones (500px – 760px tall, e.g. iPhone SE / browser address bar open):
-   Show the newest Featured item & newest Post so the whole card fits with zero clipping */
+/* Shorter phones (500px – 760px tall): show newest Featured item & newest Post so zero clipping occurs */
 @media (max-width: 699px) and (min-height: 500px) and (max-height: 760px){
-  html.motion .lp-banner{ height: 44px; }
-  html.motion .lp-avatar{ width: 46px; height: 46px; margin-top: -23px; }
-  html.motion .lp-feat li.is-on:not(.is-newest),
-  html.motion .lp-act li.is-on:not(.is-newest){ display: none; }
-  html.motion .lp-row{ padding: .42rem .85rem; }
+  html.motion .lp.is-live .lp-banner{ height: 42px; }
+  html.motion .lp.is-live .lp-avatar{ width: 44px; height: 44px; margin-top: -22px; }
+  html.motion .lp.is-live .lp-feat li.is-on:not(.is-newest),
+  html.motion .lp.is-live .lp-act li.is-on:not(.is-newest){ display: none; }
+  html.motion .lp.is-live .lp-row{ padding: .4rem .82rem; }
 }
 
-/* Taller phones (>= 761px tall, e.g. iPhone 14/15/16 Pro):
-   Extra breathing room + show both newest Featured & Activity rows */
+/* Taller phones (>= 761px tall): extra breathing room + show both newest Featured & Activity rows */
 @media (max-width: 699px) and (min-height: 761px){
-  html.motion .lp-stagebox{ gap: .65rem; padding-block: .6rem .8rem; }
-  html.motion .lp-banner{ height: 60px; }
-  html.motion .lp-avatar{ width: 58px; height: 58px; margin-top: -29px; }
-  html.motion .lp-row:nth-child(2) dd, html.motion .lp-row:nth-child(3) dd{ min-height: 3.9rem; }
+  html.motion .lp.is-live .lp-stagebox{ gap: .6rem; padding-block: .55rem .8rem; }
+  html.motion .lp.is-live .lp-banner{ height: 56px; }
+  html.motion .lp.is-live .lp-avatar{ width: 54px; height: 54px; margin-top: -27px; }
+  html.motion .lp.is-live .lp-row:nth-child(2) dd, html.motion .lp.is-live .lp-row:nth-child(3) dd{ min-height: 3.7rem; }
 }
 
 /* ---------- finale CTA button ---------- */
@@ -556,3 +564,806 @@ img.lp-avatar__me{ width: 100%; height: 100%; object-fit: cover; background: non
 .view-180 .lp-marker{ display: none; }
 .view-180 .lp-head > .lp-h{ font-weight: 400; }
 @media (min-width: 901px){ .view-180 .lp-head > .lp-h{ font-size: clamp(1.8rem, 2.9vw, 2.45rem); } }
+
+/* ==========================================================================
+   OBSIDIAN GLASS + CONTINUOUS GOLD PARTICLES FLOW FOR #180-DAYS
+   Strictly scoped to body[data-view="180-days"] & .view-180.
+   ========================================================================== */
+
+body[data-view="180-days"] {
+  --nav-band: #0d0a08;
+  background-color: #0d0a08;
+}
+
+/* Soft fullscreen ambient warmth fixed to the viewport (never clips at section edges) */
+body[data-view="180-days"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 45% at 50% 8%, rgba(227, 165, 53, 0.085), transparent 72%),
+    radial-gradient(ellipse 52% 45% at 85% 88%, rgba(184, 132, 32, 0.07), transparent 70%);
+}
+
+/* Fixed fullscreen interactive gold particle canvas matching Homepage */
+.view-180 > .ho-particles {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 1 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Single continuous transparent canvas over the particles + vertical gridlines */
+.view-180 {
+  min-height: 100svh;
+  background: transparent !important;
+  color: #fdfaf3;
+  color-scheme: dark;
+}
+
+.view-180 .lp-canvas {
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: transparent !important;
+}
+
+.view-180 .lp-canvas > section {
+  position: relative;
+  z-index: 1;
+}
+
+/* Smoked obsidian navbar matching Homepage */
+body[data-view="180-days"] #site-nav.nav .nav__inner,
+body[data-view="180-days"][data-nav="solid"] #site-nav.nav .nav__inner {
+  color: #fdfaf3;
+  background-color: rgba(16, 13, 10, 0.78);
+  border: none;
+  box-shadow:
+    0 18px 42px -14px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body[data-view="180-days"] #site-nav.nav .nav__inner,
+  body[data-view="180-days"][data-nav="solid"] #site-nav.nav .nav__inner {
+    background-color: rgba(16, 13, 10, 0.64);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+  }
+}
+
+body[data-view="180-days"] #site-nav.nav .nav__brand {
+  color: #fdfaf3;
+}
+
+body[data-view="180-days"] #site-nav.nav .nav__links a {
+  color: rgba(253, 250, 243, 0.76);
+}
+
+body[data-view="180-days"] #site-nav.nav .nav__links a:hover,
+body[data-view="180-days"] #site-nav.nav .nav__links a.is-active {
+  color: #fdfaf3;
+}
+
+body[data-view="180-days"] #site-nav.nav .nav__links a.is-active::after {
+  background-color: #e3a535;
+}
+
+body[data-view="180-days"] #site-nav.nav .btn.callbtn.nav__cta {
+  --cb-bg: #fdfaf3;
+  --cb-fg: #0d0a08;
+  --cb-hover: #f5d89e;
+  background-color: var(--cb-bg);
+  color: var(--cb-fg);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55);
+}
+
+body[data-view="180-days"] #site-nav.nav .btn.callbtn.nav__cta:hover,
+body[data-view="180-days"] #site-nav.nav .btn.callbtn.nav__cta:focus-visible {
+  background-color: var(--cb-hover);
+  color: #0d0a08;
+}
+
+body[data-view="180-days"] #site-nav.nav .nav__toggle {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fdfaf3;
+}
+
+@media (max-width: 1179px) {
+  html.js body[data-view="180-days"] #site-nav.nav .nav__menu {
+    background-color: rgba(16, 13, 10, 0.9);
+    color: #fdfaf3;
+    border: none;
+    box-shadow:
+      0 26px 56px -14px rgba(0, 0, 0, 0.78),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    html.js body[data-view="180-days"] #site-nav.nav .nav__menu {
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+    }
+  }
+  html.js body[data-view="180-days"] #site-nav.nav .nav__links a {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    color: rgba(253, 250, 243, 0.9);
+  }
+  html.js body[data-view="180-days"] #site-nav.nav .nav__links a.is-active {
+    color: #f5d89e;
+  }
+}
+
+body[data-view="180-days"] .skip:focus-visible {
+  background: rgba(17, 13, 10, 0.92);
+  color: #f5d89e;
+  border: 1px solid rgba(227, 165, 53, 0.55);
+  border-radius: 999px;
+}
+
+/* Transparent LivingProfile stage — eliminates all hard horizontal section cuts */
+.view-180 .lp {
+  --bg: transparent;
+  --ink: #fdfaf3;
+  --muted: rgba(253, 250, 243, 0.62);
+  --line: rgba(255, 255, 255, 0.12);
+  --pop: #e3a535;
+  --pop-soft: rgba(227, 165, 53, 0.16);
+  --pop-ink: #f5d89e;
+  --gold: #e3a535;
+  --gold-hi: #f5d89e;
+  --accent: #e3a535;
+  --photo-ink: #0d0a08;
+  --li-blank: #1d1916;
+  --flag: #ff9c91;
+  --flag-soft: rgba(235, 110, 95, 0.16);
+  --tell: #f06c7a;
+  --lp-soft: rgba(253, 250, 243, 0.52);
+  background: transparent !important;
+  color: #fdfaf3;
+  color-scheme: dark;
+}
+
+/* Kill the clipped inner blur boxes that created the visible horizontal seam */
+.view-180 .lp-aura,
+.view-180 .lp-end::before {
+  display: none !important;
+}
+
+/* Headline & Story column */
+.view-180 .lp-kicker {
+  color: #e3a535;
+}
+.view-180 .lp-head > .lp-h {
+  color: #fdfaf3;
+  font-weight: 300;
+}
+.view-180 .lp-day {
+  color: #fdfaf3;
+}
+.view-180 .lp-day__word {
+  color: #f5d89e;
+}
+.view-180 .lp-day__of {
+  color: rgba(253, 250, 243, 0.52);
+}
+.view-180 .lp-stage__when {
+  color: rgba(253, 250, 243, 0.58);
+}
+.view-180 .lp-num {
+  background: #e3a535;
+  color: #0d0a08;
+  box-shadow: 0 0 16px -2px rgba(227, 165, 53, 0.55);
+}
+.view-180 .lp-stage__title {
+  color: #fdfaf3;
+}
+.view-180 .lp-stage__see {
+  color: rgba(253, 250, 243, 0.86);
+}
+.view-180 .lp-stage__do {
+  color: rgba(253, 250, 243, 0.62);
+}
+.view-180 .lp-stage__label {
+  color: #f5d89e;
+}
+.view-180 .lp-tier {
+  background: rgba(227, 165, 53, 0.16);
+  border: 1px solid rgba(227, 165, 53, 0.34);
+  color: #f5d89e;
+}
+
+/* ---------- OBSIDIAN GLASS LINKEDIN PROFILE CARD (MATCHES HOME PROFILE LENS) ---------- */
+.view-180 .lp-card.lp-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 245, 0.08) 0%,
+    rgba(255, 252, 245, 0.028) 54%,
+    rgba(227, 165, 53, 0.045) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 28px 66px -26px rgba(0, 0, 0, 0.76),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(10px) saturate(145%);
+  backdrop-filter: blur(10px) saturate(145%);
+  color: #fdfaf3;
+}
+
+.view-180 .lp-card.is-final {
+  border-color: rgba(227, 165, 53, 0.58);
+  box-shadow:
+    0 0 0 1.5px rgba(227, 165, 53, 0.62),
+    0 28px 70px -24px rgba(227, 165, 53, 0.34),
+    inset 0 1px 0 rgba(255, 244, 218, 0.32);
+  animation: none;
+}
+
+.view-180 .lp-card .lp-banner {
+  background: linear-gradient(125deg, #211d1a 0%, #161310 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.view-180 .lp-card .lp-tag {
+  background: rgba(13, 10, 8, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(253, 250, 243, 0.84);
+}
+
+.view-180 .lp-card .lp-inbox {
+  background: rgba(13, 10, 8, 0.78);
+  border: 1px solid rgba(227, 165, 53, 0.42);
+  color: #fdfaf3;
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.7);
+}
+
+.view-180 .lp-card .lp-avatar {
+  border-color: #16120e;
+  background: #24201c;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 8px 20px rgba(0, 0, 0, 0.6);
+}
+
+.view-180 .lp-card.is-built .lp-avatar {
+  border-color: #e3a535;
+  box-shadow: 0 0 0 2px rgba(227, 165, 53, 0.28), 0 10px 24px rgba(0, 0, 0, 0.65);
+}
+
+.view-180 .lp-card .lp-name {
+  color: #fdfaf3;
+}
+
+.view-180 .lp-card .lp-badge {
+  background: #e3a535;
+  color: #0d0a08;
+}
+
+.view-180 .lp-card .lp-headline__old {
+  color: rgba(253, 250, 243, 0.48);
+}
+
+.view-180 .lp-card .lp-headline__new {
+  color: rgba(253, 250, 243, 0.92);
+}
+
+.view-180 .lp-card .lp-stats {
+  color: rgba(253, 250, 243, 0.56);
+}
+
+.view-180 .lp-card .lp-stats b {
+  color: #f5d89e;
+}
+
+.view-180 .lp-card.is-final .lp-stats b {
+  color: #fbe3b5;
+}
+
+.view-180 .lp-card .lp-dipchip {
+  background: rgba(235, 110, 95, 0.16);
+  border: 1px solid rgba(235, 110, 95, 0.34);
+  color: #ff9c91;
+}
+
+.view-180 .lp-card .lp-rows {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.view-180 .lp-card .lp-row + .lp-row {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.view-180 .lp-card .lp-row dt {
+  color: rgba(253, 250, 243, 0.64);
+}
+
+.view-180 .lp-card .lp-about {
+  color: rgba(253, 250, 243, 0.86);
+}
+
+.view-180 .lp-card .lp-empty {
+  color: rgba(253, 250, 243, 0.42);
+}
+
+.view-180 .lp-card .lp-add {
+  border-color: rgba(255, 255, 255, 0.18);
+  color: rgba(253, 250, 243, 0.48);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.view-180 .lp-card .lp-feat li,
+.view-180 .lp-card .lp-act li {
+  background: rgba(255, 252, 245, 0.055);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #fdfaf3;
+}
+
+.view-180 .lp-card .lp-feat li .lp-ico {
+  color: #e3a535;
+}
+
+.view-180 .lp-card .lp-pill {
+  background: rgba(227, 165, 53, 0.16);
+  border: 1px solid rgba(227, 165, 53, 0.28);
+  color: #f5d89e;
+}
+
+.view-180 .lp-card .lp-likes {
+  color: rgba(253, 250, 243, 0.68);
+}
+
+/* ---------- DARK OBSIDIAN GLASS NOTIFICATIONS ---------- */
+.view-180 .lp-note__in.lp-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 245, 0.085) 0%,
+    rgba(255, 252, 245, 0.028) 62%,
+    rgba(227, 165, 53, 0.045) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 18px 42px -20px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(10px) saturate(145%);
+  backdrop-filter: blur(10px) saturate(145%);
+}
+
+.view-180 .lp-note--gold .lp-note__in.lp-glass {
+  border-color: rgba(227, 165, 53, 0.4);
+  background: linear-gradient(
+    145deg,
+    rgba(227, 165, 53, 0.13) 0%,
+    rgba(255, 252, 245, 0.03) 70%
+  );
+}
+
+.view-180 .lp-note--dip .lp-note__in.lp-glass {
+  border-color: rgba(235, 110, 95, 0.36);
+}
+
+.view-180 .lp-note__top {
+  color: rgba(253, 250, 243, 0.54);
+}
+.view-180 .lp-note__title {
+  color: #fdfaf3;
+}
+.view-180 .lp-note__body {
+  color: rgba(253, 250, 243, 0.72);
+}
+
+/* ---------- GLOWING GOLD TIMELINE ---------- */
+.view-180 .lp-time__line {
+  background: rgba(255, 255, 255, 0.15);
+}
+.view-180 .lp-time__line::before {
+  background: linear-gradient(90deg, #b88420 0%, #e3a535 65%, #fbe3b5 100%);
+  box-shadow: 0 0 14px rgba(227, 165, 53, 0.65);
+}
+.view-180 .lp-time__dot {
+  background: color-mix(in oklch, #e3a535 calc(var(--on) * 100%), #18130e);
+  border-color: color-mix(in oklch, #fbe3b5 calc(var(--on) * 100%), rgba(255, 255, 255, 0.3));
+}
+.view-180 .lp-ax {
+  color: rgba(253, 250, 243, 0.48);
+}
+.view-180 .lp-ax:hover,
+.view-180 .lp-ax.is-on {
+  color: #f5d89e;
+}
+
+/* ---------- MOBILE LAYOUT & SNAPPY ZERO-GHOSTING FIXES ---------- */
+@keyframes lp-rise-fast {
+  from {
+    opacity: 0.45;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 699px) and (min-height: 500px) {
+  /* Put Card directly under Story & Notifications cleanly above M1-M6 (eliminates Day 0-6 dead gap) */
+  html.motion .view-180 .lp.is-live .lp-stagebox {
+    grid-template-rows: auto minmax(0, 1fr) 4.1rem auto;
+    grid-template-areas: "story" "card" "notes" "time";
+    gap: 0.5rem;
+    padding-block: 0.35rem 0.65rem;
+  }
+
+  html.motion .view-180 .lp.is-live .lp-day {
+    border-right-color: rgba(255, 255, 255, 0.16);
+  }
+
+  html.motion .view-180 .lp.is-live .lp-cardbox {
+    align-items: center;
+  }
+
+  /* Snappy transitions so rapid mobile scrolling never leaves rows blank or ghosted */
+  html.motion .view-180 .lp.is-live .lp-stage {
+    transition: opacity 0.2s var(--ease), transform 0.24s var(--ease), visibility 0s linear 0.2s;
+  }
+
+  html.motion .view-180 .lp.is-live .lp-feat li.is-on,
+  html.motion .view-180 .lp.is-live .lp-act li.is-on {
+    animation: lp-rise-fast 0.18s var(--ease) both;
+  }
+
+  html.motion .view-180 .lp.is-live .lp-notes {
+    height: 4.1rem;
+    min-height: 4.1rem;
+  }
+
+  html.motion .view-180 .lp.is-live .lp-note,
+  html.motion .view-180 .lp.is-live .lp-note.is-on {
+    transition:
+      opacity 0.18s ease-out,
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.18s;
+  }
+
+  html.motion .view-180 .lp.is-live .lp-note.is-latest {
+    transition:
+      opacity 0.18s ease-out,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
+  }
+
+  html.motion .view-180 .lp.is-live .lp-note__in.lp-glass {
+    background: linear-gradient(
+      145deg,
+      rgba(28, 22, 16, 0.84) 0%,
+      rgba(16, 12, 9, 0.9) 100%
+    );
+  }
+
+  html.motion .view-180 .lp.is-live .lp-ax.is-on {
+    background: rgba(227, 165, 53, 0.2);
+    border: 1px solid rgba(227, 165, 53, 0.36);
+    color: #f5d89e;
+  }
+}
+
+/* ---------- SEAMLESS DAY 0 AND DAY 180 SIDE BY SIDE (OBSIDIAN GLASS) ---------- */
+.view-180 .lp-end {
+  margin-top: clamp(2rem, 5vw, 3.75rem);
+  padding-top: clamp(1rem, 2.5vw, 2rem);
+}
+
+.view-180 .lp-end__h {
+  color: #fdfaf3;
+  font-weight: 300;
+}
+
+.view-180 .lp-end__h em {
+  color: #f5d89e;
+}
+
+.view-180 .lp-mini.lp-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 245, 0.065) 0%,
+    rgba(255, 252, 245, 0.02) 55%,
+    rgba(227, 165, 53, 0.03) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    0 24px 56px -26px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+  color: #fdfaf3;
+}
+
+.view-180 .lp-mini--before {
+  filter: saturate(0.35);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+.view-180 .lp-mini--before .lp-mini__day {
+  background: rgba(13, 10, 8, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(253, 250, 243, 0.78);
+}
+
+.view-180 .lp-mini--before .lp-mini__banner {
+  background: linear-gradient(125deg, #201d1a 0%, #151311 100%);
+}
+
+.view-180 .lp-mini--before .lp-mini__avatar {
+  border-color: #16120e;
+}
+
+.view-180 .lp-mini--before .lp-mini__name {
+  color: rgba(253, 250, 243, 0.72);
+}
+
+.view-180 .lp-mini--before .lp-mini__head,
+.view-180 .lp-mini--before dd {
+  color: rgba(253, 250, 243, 0.48);
+}
+
+.view-180 .lp-mini--after {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 245, 0.09) 0%,
+    rgba(227, 165, 53, 0.055) 55%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  border-color: rgba(227, 165, 53, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(227, 165, 53, 0.35),
+    0 28px 66px -26px rgba(227, 165, 53, 0.28),
+    inset 0 1px 0 rgba(255, 244, 218, 0.28);
+}
+
+.view-180 .lp-mini--after .lp-mini__day {
+  background: #e3a535;
+  color: #0d0a08;
+}
+
+.view-180 .lp-mini--after .lp-mini__avatar {
+  border-color: #e3a535;
+}
+
+.view-180 .lp-mini--after .lp-mini__name {
+  color: #fdfaf3;
+}
+
+.view-180 .lp-mini--after .lp-mini__head {
+  color: rgba(253, 250, 243, 0.9);
+}
+
+.view-180 .lp-mini--after dd {
+  color: #f5d89e;
+  font-weight: 500;
+}
+
+.view-180 .lp-mini__rows div {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
+
+.view-180 .lp-mini__rows dt {
+  color: rgba(253, 250, 243, 0.54);
+}
+
+.view-180 .lp-end__cta .btn,
+.view-180 .lp-end__cta .btn.callbtn {
+  --cb-bg: #e3a535;
+  --cb-fg: #0d0a08;
+  --cb-hover: #f5d89e;
+  background: linear-gradient(135deg, #f5d99d 0%, #e3a535 55%, #cf9224 100%);
+  color: #0d0a08;
+  border: 1px solid rgba(255, 245, 214, 0.6);
+  box-shadow:
+    0 18px 42px -16px rgba(227, 165, 53, 0.42),
+    inset 0 1px 0 rgba(255, 252, 240, 0.75);
+}
+
+.view-180 .lp-end__cta .btn:hover,
+.view-180 .lp-end__cta .btn.callbtn:hover {
+  background: linear-gradient(135deg, #fbe8bc 0%, #ecc05e 55%, #dca132 100%);
+  color: #0d0a08;
+  transform: translateY(-2px);
+}
+
+.view-180 .lp-end__note {
+  color: rgba(253, 250, 243, 0.54);
+}
+
+/* ---------- SEAMLESS TRANSLUCENT OBSIDIAN FOOTER (IDENTICAL TO HOME) ---------- */
+body[data-view="180-days"] .footer {
+  position: relative;
+  z-index: 2;
+  --bg: #0d0a08;
+  --bg-elevated: rgba(255, 255, 255, 0.04);
+  --ink: #fdfaf3;
+  --muted: rgba(253, 250, 243, 0.6);
+  --line: rgba(255, 255, 255, 0.09);
+  --accent: #e3a535;
+  --accent-dark: #f5d89e;
+  --accent-deep: #f5d89e;
+  --accent-soft: rgba(227, 165, 53, 0.16);
+  --wordmark: rgba(227, 165, 53, 0.11);
+  background-color: rgba(255, 252, 245, 0.025);
+  color: #fdfaf3;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body[data-view="180-days"] .footer {
+    backdrop-filter: blur(6px) saturate(140%);
+    -webkit-backdrop-filter: blur(6px) saturate(140%);
+  }
+}
+
+body[data-view="180-days"] .footer a:hover {
+  color: #f5d89e;
+}
+body[data-view="180-days"] .footer .copy-field {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+body[data-view="180-days"] .footer .copy-field__value {
+  color: #fdfaf3;
+}
+body[data-view="180-days"] .footer .copy-field button {
+  color: #f5d89e;
+  border-left-color: rgba(255, 255, 255, 0.12);
+}
+body[data-view="180-days"] .footer .copy-field button:hover {
+  background-color: rgba(227, 165, 53, 0.18);
+  color: #fdfaf3;
+}
+
+/* ==========================================================================
+   TRUE CRYSTAL-CLEAR OBSIDIAN GLASS ON #180-DAYS + SILENT SKIP LINK
+   ========================================================================== */
+
+/* Keep the skip link screen-reader-only so it never pops over the navbar */
+.skip,
+.skip:focus,
+.skip:focus-visible,
+body[data-view="home"] .skip:focus-visible,
+body[data-view="180-days"] .skip:focus-visible {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Allow backdrop-filter inside sticky .lp-pin to sample the fixed particle canvas */
+html.motion .view-180 .lp.is-live .lp-pin {
+  overflow: clip !important;
+}
+
+.view-180 .lp {
+  --li-blank: rgba(255, 255, 255, 0.03);
+}
+
+/* Clear smoked-glass profile card (particles visibly shine & refract through it) */
+.view-180 .lp-card.lp-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 245, 0.045) 0%,
+    rgba(255, 252, 245, 0.012) 55%,
+    rgba(227, 165, 53, 0.028) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    0 24px 60px -28px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 248, 224, 0.24),
+    inset 0 -1px 0 rgba(227, 165, 53, 0.08) !important;
+  -webkit-backdrop-filter: blur(3.5px) saturate(140%) !important;
+  backdrop-filter: blur(3.5px) saturate(140%) !important;
+  filter: none !important;
+}
+
+/* Make Day 0 blank banner translucent instead of solid charcoal */
+.view-180 .lp-card .lp-banner,
+.view-180 .lp-mini--before .lp-mini__banner {
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+.view-180 .lp-card .pm-banner--blank,
+.view-180 .lp-mini--before .pm-banner--blank {
+  background: transparent !important;
+}
+
+.view-180 .lp-card .lp-feat li,
+.view-180 .lp-card .lp-act li {
+  background: rgba(255, 252, 245, 0.035);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Clear smoked-glass notifications */
+.view-180 .lp-note__in.lp-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 245, 0.05) 0%,
+    rgba(255, 252, 245, 0.015) 60%,
+    rgba(227, 165, 53, 0.03) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow:
+    0 16px 38px -20px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 248, 224, 0.2) !important;
+  -webkit-backdrop-filter: blur(3.5px) saturate(140%) !important;
+  backdrop-filter: blur(3.5px) saturate(140%) !important;
+}
+
+.view-180 .lp-note--gold .lp-note__in.lp-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(227, 165, 53, 0.09) 0%,
+    rgba(255, 252, 245, 0.018) 70%
+  ) !important;
+  border-color: rgba(227, 165, 53, 0.42) !important;
+}
+
+/* Keep mobile toast translucent too (replaces the earlier 90% opaque dark mobile override) */
+@media (max-width: 699px) and (min-height: 500px) {
+  html.motion .view-180 .lp.is-live .lp-note__in.lp-glass {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 252, 245, 0.06) 0%,
+      rgba(16, 12, 9, 0.35) 100%
+    ) !important;
+  }
+}
+
+/* Clear smoked-glass Day 0 & Day 180 finale cards (removing CSS filter so backdrop-filter works) */
+.view-180 .lp-mini.lp-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 245, 0.045) 0%,
+    rgba(255, 252, 245, 0.012) 55%,
+    rgba(227, 165, 53, 0.025) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    0 22px 54px -26px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 248, 224, 0.2) !important;
+  -webkit-backdrop-filter: blur(3.5px) saturate(140%) !important;
+  backdrop-filter: blur(3.5px) saturate(140%) !important;
+}
+
+.view-180 .lp-mini--before {
+  filter: none !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.view-180 .lp-mini--before .lp-mini__avatar {
+  filter: saturate(0.45);
+}
+
+.view-180 .lp-mini--after {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 252, 245, 0.06) 0%,
+    rgba(227, 165, 53, 0.045) 55%,
+    rgba(255, 255, 255, 0.015) 100%
+  ) !important;
+  border-color: rgba(227, 165, 53, 0.55) !important;
+}

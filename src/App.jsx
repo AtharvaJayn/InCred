@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Nav from './components/Nav';
 import Footer from './components/Footer';
 import PreviewBar from './components/PreviewBar';
@@ -11,7 +11,7 @@ import useReveal from './hooks/useReveal';
 import useLenis from './hooks/useLenis';
 import { onLayout } from './lib/motion';
 
-const Days180 = lazy(() => import('./views/Days180'));
+import Days180 from './views/Days180';
 
 const VIEWS = ['home', 'case-study', 'audit', 'about', '180-days', 'faq'];
 const LANDING = 'home';
@@ -137,7 +137,7 @@ export default function App() {
           <FaqPage />
         </main>
         <main className="view view-180" id="180-days" data-view="180-days" hidden={view !== '180-days'}>
-          {view === '180-days' ? <Suspense fallback={null}><Days180 /></Suspense> : null}
+          {view === '180-days' ? <Days180 /> : null}
         </main>
       </div>
       <Footer />

@@ -53,11 +53,6 @@ const FRAGMENT_SHADER = `
   }
 `;
 
-function isHomeViewActive() {
-  const v = document.body.dataset.view;
-  return !v || v === 'home';
-}
-
 export default function ObsidianParticles() {
   const hostRef = useRef(null);
   const [reduced, setReduced] = useState(false);
@@ -71,6 +66,12 @@ export default function ObsidianParticles() {
 
     const hostEl = hostRef.current;
     if (!hostEl) return undefined;
+
+    const ownerView = hostEl.closest('[data-view]')?.dataset.view || 'home';
+    const isOwnerViewActive = () => {
+      const v = document.body.dataset.view;
+      return (!v && ownerView === 'home') || v === ownerView;
+    };
 
     let renderer;
     try {
@@ -98,7 +99,6 @@ export default function ObsidianParticles() {
     const isMobile = window.innerWidth < 768;
     const count = isMobile ? 240 : 560;
 
-    // World bounds sized around camera frustum at z = 0
     let spanX = 12;
     let spanY = 8;
 
@@ -107,7 +107,6 @@ export default function ObsidianParticles() {
     const warmths = new Float32Array(count);
     const highlights = new Float32Array(count);
 
-    // Per-particle state for smooth 3D drift + cursor spring physics
     const baseX = new Float32Array(count);
     const baseY = new Float32Array(count);
     const baseZ = new Float32Array(count);
@@ -130,7 +129,6 @@ export default function ObsidianParticles() {
       for (let i = 0; i < count; i++) {
         baseX[i] = (Math.random() - 0.5) * spanX;
         baseY[i] = (Math.random() - 0.5) * spanY;
-        // Depth from -3.6 (distant faint motes) to +1.4 (crisp foreground motes)
         baseZ[i] = -3.6 + Math.random() * 5.0;
 
         const depthFactor = (baseZ[i] + 3.6) / 5.0;
@@ -183,7 +181,6 @@ export default function ObsidianParticles() {
     const points = new THREE.Points(geometry, material);
     scene.add(points);
 
-    // Interactive pointer state in world coordinates at z = 0
     let pointerActive = false;
     let pointerWorldX = 0;
     let pointerWorldY = 0;
@@ -194,12 +191,12 @@ export default function ObsidianParticles() {
 
     let smoothScrollY = window.scrollY;
     let rafId = 0;
-    let homeActive = isHomeViewActive();
+    let viewActive = isOwnerViewActive();
     let lastTime = performance.now();
     const startTime = lastTime;
 
     const tick = (now) => {
-      if (!homeActive || document.hidden) {
+      if (!viewActive || document.hidden) {
         rafId = 0;
         return;
       }
@@ -225,14 +222,12 @@ export default function ObsidianParticles() {
 
       for (let i = 0; i < count; i++) {
         const z = baseZ[i];
-        const depthNorm = (z + 3.6) / 5.0; // 0 (far) -> 1 (near)
+        const depthNorm = (z + 3.6) / 5.0;
 
-        // Parallax vertical scroll wrap so particles travel smoothly with depth
         const scrollShift = smoothScrollY * (0.0012 + depthNorm * 0.0024);
         let y = baseY[i] + scrollShift;
         y = ((((y + halfY) % spanY) + spanY) % spanY) - halfY;
 
-        // Calm ambient drift
         const driftX = Math.sin(elapsed * driftSpeed[i] + phase[i]) * 0.16;
         const driftY = Math.cos(elapsed * driftSpeed[i] * 0.8 + phase[i]) * 0.14;
 
@@ -245,7 +240,6 @@ export default function ObsidianParticles() {
         let targetHi = 0;
 
         if (pointerActive) {
-          // Project pointer slightly toward the particle's z plane for accurate feel
           const planeScale = (camera.position.z - z) / camera.position.z;
           const px = smoothPtrX * planeScale;
           const py = smoothPtrY * planeScale;
@@ -259,7 +253,6 @@ export default function ObsidianParticles() {
             const falloff = 1 - d / interactRadius;
             const force = falloff * falloff;
 
-            // Tactile radial parting + subtle tangential wake following cursor velocity
             const nx = dx / d;
             const ny = dy / d;
             velX[i] += (nx * force * 0.038 + ptrVx * force * 0.18) * dtNorm;
@@ -268,7 +261,6 @@ export default function ObsidianParticles() {
           }
         }
 
-        // Damped spring pull back to natural orbit
         velX[i] += -dispX[i] * 0.018 * dtNorm;
         velY[i] += -dispY[i] * 0.018 * dtNorm;
 
@@ -293,7 +285,7 @@ export default function ObsidianParticles() {
     };
 
     const startLoop = () => {
-      if (!rafId && homeActive && !document.hidden) {
+      if (!rafId && viewActive && !document.hidden) {
         lastTime = performance.now();
         rafId = window.requestAnimationFrame(tick);
       }
@@ -317,12 +309,13 @@ export default function ObsidianParticles() {
     };
 
     const onVisibility = () => {
-      if (!document.hidden && homeActive) startLoop();
+      if (!document.hidden && viewActive) startLoop();
     };
 
     const onViewChange = (e) => {
-      homeActive = e.detail?.view === 'home';
-      if (homeActive) {
+      const nextView = e.detail?.view || document.body.dataset.view || 'home';
+      viewActive = nextView === ownerView;
+      if (viewActive) {
         resize();
         startLoop();
       }

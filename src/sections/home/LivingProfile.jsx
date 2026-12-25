@@ -61,10 +61,11 @@ const WEIGHTS = [0.6, 1.2, 1, 1.2, 1, 1.1, 1.2, 1.1, 1];
 const HOLD = 0.45;
 const TOTAL = WEIGHTS.reduce((a, b) => a + b, 0) + HOLD;
 
-// Must match the @media query in living-profile.css — enables interactive scene on all phones >= 500px tall.
+// Must match @media (min-height: 500px) in living-profile.css.
 const LIVE = "(min-height: 500px)";
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
 function dayAt(p) {
   let x = p * TOTAL;
   for (let i = 0; i < STAGES.length; i++) {
@@ -75,6 +76,7 @@ function dayAt(p) {
   }
   return 180;
 }
+
 function progressAt(day) {
   let acc = 0;
   for (let i = 0; i < STAGES.length; i++) {
@@ -87,6 +89,7 @@ function progressAt(day) {
   }
   return 1;
 }
+
 const stageAt = (day) => {
   let s = 0;
   STAGES.forEach((st, i) => {
@@ -94,6 +97,7 @@ const stageAt = (day) => {
   });
   return s;
 };
+
 const newest = (list, day, n) =>
   new Set(
     list
@@ -134,7 +138,7 @@ function LivingProfile() {
       announce: out("announce"),
     };
     const likes = qa("[data-out='likes']");
-    const st = { prev: {}, live: false, timer: 0 };
+    const st = { prev: {}, live: false, timer: 0, raf: 0 };
     const put = (k, v, fn) => {
       if (st.prev[k] !== v) {
         st.prev[k] = v;
@@ -156,7 +160,6 @@ function LivingProfile() {
         o.imp.textContent = v;
       });
 
-      // Profile card transitions
       const typed = Math.round(clamp01((day - 4) / 1.6) * NEW_HEADLINE.length);
       put("typed", typed, (n) => {
         o.head.textContent = NEW_HEADLINE.slice(0, n);
@@ -214,7 +217,6 @@ function LivingProfile() {
         })
       );
 
-      // Notifications: every one whose day has come (mobile displays the latest toast)
       put("notes", NOTES.filter((n) => day >= n.d).length, (k) => {
         notes.forEach((li, i) => {
           li.classList.toggle("is-on", i < k);
@@ -222,7 +224,6 @@ function LivingProfile() {
         });
       });
 
-      // Story & timeline
       put("stage", stageAt(day), (k) => {
         stages.forEach((el, i) => el.classList.toggle("is-on", i === k));
         if (st.prev.spoken && st.live) {
@@ -242,11 +243,17 @@ function LivingProfile() {
     }
 
     function update() {
+      st.raf = 0;
       if (!st.live) return;
       const tr = track.getBoundingClientRect();
       const top = parseFloat(getComputedStyle(pin).top) || 0;
       const run = tr.height - pin.offsetHeight;
       render(dayAt(run > 0 ? clamp01((top - tr.top) / run) : 0));
+    }
+
+    function scheduleUpdate() {
+      if (!st.live || st.raf) return;
+      st.raf = window.requestAnimationFrame(update);
     }
 
     function setMode() {
@@ -266,7 +273,13 @@ function LivingProfile() {
 
     const offs = [];
     if (mq) {
-      offs.push(whileVisible(sec, update, 200), onLayout(setMode));
+      offs.push(whileVisible(sec, scheduleUpdate, 200), onLayout(setMode));
+      window.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", setMode, { passive: true });
+      offs.push(() => {
+        window.removeEventListener("scroll", scheduleUpdate);
+        window.removeEventListener("resize", setMode);
+      });
       if (mq.addEventListener) {
         mq.addEventListener("change", setMode);
         offs.push(() => mq.removeEventListener("change", setMode));
@@ -275,8 +288,16 @@ function LivingProfile() {
         offs.push(() => mq.removeListener(setMode));
       }
     }
+
     setMode();
+    const initRaf = window.requestAnimationFrame(() => {
+      if (window.__lenis) window.__lenis.resize();
+      update();
+    });
+
     return () => {
+      window.cancelAnimationFrame(initRaf);
+      if (st.raf) window.cancelAnimationFrame(st.raf);
       offs.forEach((f) => f());
       clearTimeout(st.timer);
       sec.classList.remove("is-live");

@@ -67,7 +67,7 @@ export default function Nav({ clear, open, setOpen, activeView = 'home' }) {
               <li><a href="#about" className={activeView === 'about' ? 'is-active' : undefined}>About us</a></li>
             </ul>
           </nav>
-          <CallButton className="nav__cta">Book a call</CallButton>
+          <CallButton booking tone="light" className="nav__cta">Book a call</CallButton>
         </div>
       </div>
     </header>
